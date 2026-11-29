@@ -63,7 +63,8 @@
         "business-software",
         "career-digital-skills"
       ],
-      "status": "queued"
+      "status": "published_live",
+      "wpPostId": 4031
     },
     {
       "day": 6,
@@ -74,7 +75,8 @@
         "ai-tools",
         "business-software"
       ],
-      "status": "queued"
+      "status": "published_live",
+      "wpPostId": 4033
     },
     {
       "day": 7,
