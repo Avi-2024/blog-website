@@ -2,9 +2,9 @@
   "site": "ToolValueLab",
   "domain": "https://toolvaluelab.com",
   "focus": "Strictly Foreign / Tier-1 Markets (US, UK, Europe, Australia), USD Benchmarks, SOC2/GDPR Compliance, In-Depth SaaS Comparisons",
-  "cycle": 1,
+  "cycle": 2,
   "automation_frequency": "daily",
-  "total_cycle_days": 7,
+  "total_cycle_days": 14,
   "posts": [
     {
       "day": 1,
@@ -89,6 +89,90 @@
       ],
       "imageFile": "featured/notion-ai-vs-microsoft-copilot-productivity-roi-2026.svg",
       "status": "published_live"
+    },
+    {
+      "day": 8,
+      "date": "2026-12-03",
+      "slug": "pgvector-vs-pinecone-vs-qdrant-rag-cost-2026",
+      "title": "pgvector vs Pinecone vs Qdrant: Real RAG Hosting Cost at 1M & 10M Vectors (2026)",
+      "categorySlugs": [
+        "cloud-hosting",
+        "ai-tools"
+      ],
+      "imageFile": "featured/pgvector-vs-pinecone-vs-qdrant-rag-cost-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 9,
+      "date": "2026-12-04",
+      "slug": "cursor-rules-vs-windsurf-rules-monorepo-guide-2026",
+      "title": "Cursor .cursorrules vs Windsurf Memories: Enforcing TypeScript Standards in Monorepos",
+      "categorySlugs": [
+        "ai-tools",
+        "software-reviews"
+      ],
+      "imageFile": "featured/cursor-rules-vs-windsurf-rules-monorepo-guide-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 10,
+      "date": "2026-12-05",
+      "slug": "cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026",
+      "title": "Cloudflare R2 vs AWS S3 Egress Costs in 2026: 10TB Monthly Media Math for SaaS Apps",
+      "categorySlugs": [
+        "cloud-hosting",
+        "business-software"
+      ],
+      "imageFile": "featured/cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 11,
+      "date": "2026-12-06",
+      "slug": "nextjs-static-export-vs-isr-vercel-bandwidth-2026",
+      "title": "Next.js Static Export vs ISR on Vercel: Cutting Serverless Function Costs by 80%",
+      "categorySlugs": [
+        "cloud-hosting",
+        "business-software"
+      ],
+      "imageFile": "featured/nextjs-static-export-vs-isr-vercel-bandwidth-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 12,
+      "date": "2026-12-07",
+      "slug": "browser-client-side-image-compression-vs-cloudinary-2026",
+      "title": "Client-Side Browser Image Compression vs Cloudinary & Imgix: Saving Storage & Privacy",
+      "categorySlugs": [
+        "business-software",
+        "software-reviews"
+      ],
+      "imageFile": "featured/browser-client-side-image-compression-vs-cloudinary-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 13,
+      "date": "2026-12-08",
+      "slug": "posthog-vs-plausible-vs-umami-privacy-analytics-2026",
+      "title": "PostHog vs Plausible vs Umami: GDPR Cookie-Free Analytics Pricing Breakdown (2026)",
+      "categorySlugs": [
+        "software-reviews",
+        "business-software"
+      ],
+      "imageFile": "featured/posthog-vs-plausible-vs-umami-privacy-analytics-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 14,
+      "date": "2026-12-09",
+      "slug": "resend-vs-postmark-vs-aws-ses-saas-transactional-email-2026",
+      "title": "Resend vs Postmark vs Amazon SES in 2026: Deliverability & Pricing for 100k Transactional Emails",
+      "categorySlugs": [
+        "business-software",
+        "cloud-hosting"
+      ],
+      "imageFile": "featured/resend-vs-postmark-vs-aws-ses-saas-transactional-email-2026.svg",
+      "status": "queued"
     }
   ]
 }

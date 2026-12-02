@@ -2,9 +2,9 @@
   "site": "NexiloLabs",
   "domain": "https://nexilolabs.com",
   "focus": "India Tech & AI Ecosystem, Developer Setup Guides, Regional AI, Policy & Enterprise Guidelines",
-  "cycle": 1,
+  "cycle": 2,
   "automation_frequency": "daily",
-  "total_cycle_days": 7,
+  "total_cycle_days": 14,
   "posts": [
     {
       "day": 1,
@@ -89,6 +89,83 @@
       ],
       "status": "published_live",
       "wpPostId": 4036
+    },
+    {
+      "day": 8,
+      "date": "2026-12-03",
+      "slug": "ssc-cgl-upsc-gate-photo-signature-size-guide-2026",
+      "title": "SSC CGL, UPSC, GATE & IBPS Photo & Signature Size Rules (2026): Exact Pixels, 20KB Limits & Offline Fix",
+      "categorySlugs": [
+        "career-digital-skills",
+        "ai-tools"
+      ],
+      "status": "queued"
+    },
+    {
+      "day": 9,
+      "date": "2026-12-04",
+      "slug": "india-dpdp-act-compliance-checklist-saas-startups-2026",
+      "title": "DPDP Act Compliance Checklist for Indian SaaS & AI Startups (2026): Consent, Logs & Penalties",
+      "categorySlugs": [
+        "business-software",
+        "ai-tools"
+      ],
+      "status": "queued"
+    },
+    {
+      "day": 10,
+      "date": "2026-12-05",
+      "slug": "gst-input-tax-credit-on-aws-openai-saas-invoices-india-2026",
+      "title": "How Indian Startups Claim 18% GST Input Credit on AWS, GCP & SaaS Invoices (Reverse Charge Guide)",
+      "categorySlugs": [
+        "business-software",
+        "career-digital-skills"
+      ],
+      "status": "queued"
+    },
+    {
+      "day": 11,
+      "date": "2026-12-06",
+      "slug": "nsdl-utiitsl-pan-card-photo-signature-resize-guide-2026",
+      "title": "NSDL & UTIITSL PAN Card Photo and Signature Dimensions (2026): 300 DPI, 213×213px & File Size Rules",
+      "categorySlugs": [
+        "career-digital-skills",
+        "smartphones-apps"
+      ],
+      "status": "queued"
+    },
+    {
+      "day": 12,
+      "date": "2026-12-07",
+      "slug": "aws-mumbai-vs-azure-pune-vs-gcp-delhi-latency-pricing-india",
+      "title": "AWS Mumbai (ap-south-1) vs GCP Delhi vs Azure Central India: Cloud Pricing & Latency Benchmarks",
+      "categorySlugs": [
+        "business-software",
+        "ai-tools"
+      ],
+      "status": "queued"
+    },
+    {
+      "day": 13,
+      "date": "2026-12-08",
+      "slug": "razorpay-vs-cashfree-vs-payu-ai-saas-charges-india-2026",
+      "title": "Razorpay vs Cashfree vs PayU for Indian AI SaaS (2026): MDR Fees, International Cards & Settlements",
+      "categorySlugs": [
+        "business-software",
+        "career-digital-skills"
+      ],
+      "status": "queued"
+    },
+    {
+      "day": 14,
+      "date": "2026-12-09",
+      "slug": "self-host-n8n-hostinger-vps-india-whatsapp-automation-2026",
+      "title": "How to Self-Host n8n on an Indian VPS Under ₹500/Month for WhatsApp & Google Sheets Automation",
+      "categorySlugs": [
+        "ai-tools",
+        "business-software"
+      ],
+      "status": "queued"
     }
   ]
 }
