@@ -33,5 +33,15 @@ const config:NextConfig={
       ]})),
     ];
   },
+  async redirects(){
+    return [
+      {
+        source:'/:path*',
+        has:[{type:'host',value:'www.toolvaluelab.com'}],
+        destination:'https://toolvaluelab.com/:path*',
+        permanent:true,
+      },
+    ];
+  },
 };
 export default config;
