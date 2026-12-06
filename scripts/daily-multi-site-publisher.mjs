@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pingGoogleIndexing, publishNexiloArticle } from './publish-nexilo-editorial.mjs';
+import { runSyndication } from './syndicate-articles.mjs';
 
 function getTodayIst() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -189,6 +190,20 @@ async function runDailyMultiSitePublish() {
     }
   } catch (e) {
     console.error('[NexiloLabs Exception]', e.message);
+  }
+
+  console.log('\n--- TARGET 3: Off-Page Canonical Syndication & Share-Kits ---');
+  try {
+    await runSyndication({ rootDir, today, dryRun, maxPerSite: 1 });
+    if (!dryRun) {
+      runGit(rootDir, ['add', 'editorial/syndication-state.json', 'editorial/share-kits/']);
+      const committed = runGit(rootDir, ['commit', '-m', `chore(syndication): update Dev.to canonical state & share-kits for ${today}`]);
+      if (committed) {
+        runGit(rootDir, ['push', 'origin', 'main']);
+      }
+    }
+  } catch (e) {
+    console.warn('[Syndication Exception]', e.message);
   }
 
   console.log('\n=====================================================');
