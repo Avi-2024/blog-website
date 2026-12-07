@@ -147,7 +147,8 @@
         "business-software",
         "ai-tools"
       ],
-      "status": "queued"
+      "status": "published_live",
+      "wpPostId": 4056
     },
     {
       "day": 13,
