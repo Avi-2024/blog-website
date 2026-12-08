@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import type { WPPost } from '../src/lib/content';
-import { buildWebStory, clampStoryText, renderAmpStoryHtml } from '../src/lib/web-story';
+import { buildWebStory, clampStoryText, fitCompleteCopy, renderAmpStoryHtml } from '../src/lib/web-story';
 import { isStoryMediaVariant, renderStoryPlateJpeg } from '../src/lib/story-media';
 import { SITE_URL } from '../src/lib/site';
 
@@ -76,9 +76,20 @@ test('story media plates generate valid 3:4 poster and 9:16 slide JPEGs without 
   assert.equal(logoMeta.hasAlpha, false);
 });
 
-test('clampStoryText enforces clean boundaries and escapes safely in AMP HTML', () => {
+test('clampStoryText and fitCompleteCopy avoid awkward mid-sentence cutoffs and escape HTML safely', () => {
   assert.equal(clampStoryText('One   two   three   four', 14), 'One two three…');
   assert.equal(clampStoryText('One two superlongword', 14), 'One two…');
+  assert.equal(
+    fitCompleteCopy('First full sentence here. Second longer sentence that would exceed the cap easily.', 32),
+    'First full sentence here.'
+  );
+  assert.equal(
+    fitCompleteCopy(
+      'In their default cookieless modes using daily-rotating hashes without cross-site identifiers, neither stores cookies on visitor browsers—meaning most publishers avoid popups.',
+      160
+    ),
+    'In their default cookieless modes using daily-rotating hashes without cross-site identifiers, neither stores cookies on visitor browsers.'
+  );
   const post = makePost({
     title: { rendered: 'A <script> & "Quote" Test < 10ms' },
   });

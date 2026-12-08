@@ -11,7 +11,8 @@ export interface StoryComparisonItem {
 
 export interface StorySlide {
   id: string;
-  kind: 'cover' | 'matrix' | 'insight' | 'finale';
+  kind: 'cover' | 'matrix' | 'spotlight' | 'light-checklist' | 'faq' | 'finale';
+  stepNumber: string;
   eyebrow: string;
   heading: string;
   summary: string;
@@ -59,6 +60,45 @@ export function clampStoryText(text: string, maxLen: number): string {
   return `${trimmed}…`;
 }
 
+/**
+ * Picks complete sentences up to maxLen to prevent awkward mid-sentence ellipsis cutoffs.
+ * Falls back cleanly to clause boundaries (em-dash / semicolon / comma) if sentence 1 alone is longer.
+ */
+export function fitCompleteCopy(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+
+  const sentences = clean.match(/[^.!?]+(?:[.!?]+|$)/g)?.map(s => s.trim()).filter(Boolean) ?? [];
+  if (sentences.length > 0 && sentences[0].length <= maxLen) {
+    let out = sentences[0];
+    for (let i = 1; i < sentences.length; i += 1) {
+      if (out.length + 1 + sentences[i].length <= maxLen) {
+        out = `${out} ${sentences[i]}`;
+      } else {
+        break;
+      }
+    }
+    return out;
+  }
+
+  // Single long sentence: split on clean em-dash/parenthetical/semicolon clause if possible
+  const firstClause = clean.split(/\s*[—;:(]\s*/)[0]?.trim();
+  if (firstClause && firstClause.length >= 36 && firstClause.length <= maxLen) {
+    return /[.!?]$/.test(firstClause) ? firstClause : `${firstClause.replace(/[,]+$/, '')}.`;
+  }
+
+  return clampStoryText(clean, maxLen);
+}
+
+function formatCompactMetric(raw: string, maxLen = 42): string {
+  const clean = raw.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const firstClause = clean.split(/\s*[,—;]\s*/)[0]?.trim();
+  if (firstClause && firstClause.length >= 8 && firstClause.length <= maxLen) return firstClause;
+  return clampStoryText(clean, maxLen);
+}
+
 function extractTableComparison(html: string): StoryComparisonItem[] {
   const tableMatch = html.match(/<table[\s\S]*?<\/table>/i);
   if (!tableMatch) return [];
@@ -71,13 +111,12 @@ function extractTableComparison(html: string): StoryComparisonItem[] {
   for (const row of rows) {
     const cells = [...row[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(c => stripHtml(c[1]));
     if (cells.length < 2) continue;
-    // Skip pure header rows if tbody was absent
     if (row[1].includes('<th') && items.length === 0 && !row[1].includes('<td')) continue;
 
-    const name = clampStoryText(cells[0], 34);
-    const second = clampStoryText(cells[1], 56);
-    const third = cells[2] ? clampStoryText(cells[2], 64) : '';
-    const fourth = cells[3] ? clampStoryText(cells[3], 76) : '';
+    const name = clampStoryText(cells[0], 30);
+    const second = formatCompactMetric(cells[1]);
+    const third = cells[2] ? formatCompactMetric(cells[2]) : '';
+    const fourth = cells[3] ? fitCompleteCopy(cells[3], 92) : '';
     const primaryMetric = third || second;
     const highlight = fourth || (third ? second : '');
 
@@ -105,18 +144,17 @@ function extractSectionInsights(html: string): Array<{ heading: string; summary:
       .map(m => stripHtml(m[1]))
       .filter(p => p.length > 25);
 
-    const bullets = [...chunk.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)]
-      .map(m => clampStoryText(stripHtml(m[1]), 115))
-      .filter(Boolean)
-      .slice(0, 2);
+    const allBullets = [...chunk.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)]
+      .map(m => fitCompleteCopy(stripHtml(m[1]), 110))
+      .filter(Boolean);
 
-    const leadSummary = paragraphs[0]
-      ? clampStoryText(paragraphs[0], 165)
-      : bullets[0] || '';
+    const hasParagraph = paragraphs.length > 0;
+    const leadSummary = hasParagraph ? fitCompleteCopy(paragraphs[0], 170) : '';
+    const bullets = allBullets.slice(0, 3);
 
-    if (leadSummary) {
+    if (hasParagraph || bullets.length > 0) {
       sections.push({
-        heading: clampStoryText(heading.replace(/^\d+\.\s*/, ''), 58),
+        heading: clampStoryText(heading.replace(/^\d+\.\s*/, ''), 86),
         summary: leadSummary,
         bullets,
       });
@@ -135,10 +173,10 @@ function ensureIsoUtc(dateString: string): string {
 export function buildWebStory(post: WPPost): WebStoryData {
   const primaryCategory = categoriesOf(post)[0];
   const theme = resolveStoryTheme(primaryCategory?.slug);
-  const categoryLabel = clampStoryText(stripHtml(primaryCategory?.name || 'Software Benchmarks'), 28);
+  const categoryLabel = clampStoryText(stripHtml(primaryCategory?.name || 'Software Benchmarks'), 26);
   const fullTitle = stripHtml(post.title.rendered);
-  const storyTitle = clampStoryText(fullTitle, 90);
-  const description = clampStoryText(stripHtml(post.nexilo_seo?.description || post.excerpt.rendered || fullTitle), 175);
+  const storyTitle = clampStoryText(fullTitle, 88);
+  const description = fitCompleteCopy(stripHtml(post.nexilo_seo?.description || post.excerpt.rendered || fullTitle), 170);
   const author = authorOf(post);
   const { html, faqs } = prepareArticleHtml(post.content.rendered);
 
@@ -147,117 +185,125 @@ export function buildWebStory(post: WPPost): WebStoryData {
   const articleUrl = `${SITE_URL}/${encodeURIComponent(post.slug)}/`;
 
   const comparisonItems = extractTableComparison(html);
-  const sections = extractSectionInsights(html);
+  const sections = extractSectionInsights(html).filter(
+    s => !/frequently asked questions|\bfaq\b/i.test(s.heading)
+  );
+  const rawParagraphs = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map(m => stripHtml(m[1]))
+    .filter(p => p.length > 40);
+
   const slides: StorySlide[] = [];
 
-  // Slide 1: Cover
+  // Slide 1: Editorial Hero Cover (no outlink per AMP rule)
   slides.push({
     id: 'cover',
     kind: 'cover',
+    stepNumber: '00',
     eyebrow: categoryLabel,
     heading: storyTitle,
-    summary: clampStoryText(description, 140),
+    summary: fitCompleteCopy(rawParagraphs[0] || description, 175),
     imageUrl: `${mediaBase}/slide-1/`,
     imageAlt: `${storyTitle} visual summary cover`,
   });
 
-  // Slide 2: Matrix table snapshot OR first section insight
+  // Slide 2: Side-by-side Scoreboard OR Section #1
   if (comparisonItems.length >= 2) {
     slides.push({
       id: 'comparison-snapshot',
       kind: 'matrix',
-      eyebrow: 'SIDE-BY-SIDE SNAPSHOT',
-      heading: 'Pricing & Core Trade-Offs',
-      summary: 'Key numbers verified against 2026 published tier documentation.',
+      stepNumber: '01',
+      eyebrow: 'BENCHMARK MATRIX',
+      heading: 'At-a-Glance Comparison',
+      summary: 'Verified metrics and tier positioning for 2026.',
       items: comparisonItems,
       imageUrl: `${mediaBase}/slide-2/`,
-      imageAlt: `${storyTitle} comparison matrix`,
+      imageAlt: `${storyTitle} comparison scoreboard`,
     });
   } else if (sections[0]) {
     slides.push({
-      id: 'insight-1',
-      kind: 'insight',
-      eyebrow: 'KEY BENCHMARK #1',
+      id: 'insight-primary',
+      kind: 'spotlight',
+      stepNumber: '01',
+      eyebrow: 'KEY FINDING',
       heading: sections[0].heading,
       summary: sections[0].summary,
-      bullets: sections[0].bullets,
+      bullets: sections[0].bullets.slice(0, 2),
       imageUrl: `${mediaBase}/slide-2/`,
       imageAlt: `${sections[0].heading} breakdown`,
     });
   }
 
-  // Slides 3–5: High-signal insights / checklist / FAQs (always target 6 total slides)
-  const insightPool: Array<{ eyebrow: string; heading: string; summary: string; bullets?: string[] }> = [];
-  const startSectionIdx = comparisonItems.length >= 2 ? 0 : 1;
+  // Slide 3: Spotlight Key Finding
+  const spotlightSection = comparisonItems.length >= 2 ? sections[0] : sections[1];
+  slides.push({
+    id: 'key-finding',
+    kind: 'spotlight',
+    stepNumber: '02',
+    eyebrow: 'STACK DECISION',
+    heading: spotlightSection?.heading || 'Where Each Option Fits Best',
+    summary: spotlightSection
+      ? spotlightSection.summary
+      : fitCompleteCopy(rawParagraphs[1] || description, 165),
+    bullets: spotlightSection?.bullets?.slice(0, 2) || [],
+    imageUrl: `${mediaBase}/slide-3/`,
+    imageAlt: `${spotlightSection?.heading || storyTitle} key finding`,
+  });
 
-  for (let i = startSectionIdx; i < sections.length; i += 1) {
-    const s = sections[i];
-    if (/frequently asked questions|\bfaq\b/i.test(s.heading)) continue;
-    insightPool.push({
-      eyebrow: `KEY TAKEAWAY #${insightPool.length + 1}`,
-      heading: s.heading,
-      summary: s.summary,
-      bullets: s.bullets,
-    });
-  }
+  // Slide 4: Clean Light Paper Editorial Checklist
+  const checklistSection = sections.find(s => s.bullets.length >= 2 && s !== spotlightSection)
+    || sections[comparisonItems.length >= 2 ? 1 : 2]
+    || sections[0];
+  slides.push({
+    id: 'implementation-checklist',
+    kind: 'light-checklist',
+    stepNumber: '03',
+    eyebrow: 'PRACTICAL CHECKLIST',
+    heading: checklistSection?.heading || 'Rollout Best Practices',
+    summary: checklistSection?.summary || fitCompleteCopy(rawParagraphs[2] || description, 150),
+    bullets: checklistSection?.bullets?.length
+      ? checklistSection.bullets.slice(0, 3)
+      : [
+          'Verify tier limits and recurring add-on pricing early.',
+          'Benchmark real workflow overhead before annual lock-in.',
+        ],
+    imageUrl: `${mediaBase}/slide-4/`,
+    imageAlt: `${checklistSection?.heading || storyTitle} checklist`,
+  });
 
-  for (const faq of faqs) {
-    insightPool.push({
-      eyebrow: 'BUYER FAQ',
-      heading: clampStoryText(faq.question, 62),
-      summary: clampStoryText(faq.answer, 175),
-    });
-  }
+  // Slide 5: Buyer FAQ Spotlight
+  const topFaq = faqs[0];
+  slides.push({
+    id: 'buyer-faq',
+    kind: 'faq',
+    stepNumber: '04',
+    eyebrow: 'BUYER FAQ',
+    heading: topFaq
+      ? clampStoryText(topFaq.question, 74)
+      : sections[2]?.heading || 'Key Trade-Off to Verify',
+    summary: topFaq
+      ? fitCompleteCopy(topFaq.answer, 178)
+      : sections[2]?.summary || fitCompleteCopy(description, 178),
+    imageUrl: `${mediaBase}/slide-5/`,
+    imageAlt: `${topFaq?.question || storyTitle} buyer FAQ`,
+  });
 
-  // Ensure at least 3 middle insight slides even for concise briefs
-  const rawParagraphs = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
-    .map(m => stripHtml(m[1]))
-    .filter(p => p.length > 40);
-
-  let pIdx = 0;
-  while (insightPool.length < 3 && pIdx < rawParagraphs.length) {
-    insightPool.push({
-      eyebrow: `HIGHLIGHT #${insightPool.length + 1}`,
-      heading: storyTitle,
-      summary: clampStoryText(rawParagraphs[pIdx], 170),
-    });
-    pIdx += 1;
-  }
-
-  for (let slot = 0; slot < 3; slot += 1) {
-    const pick = insightPool[slot] || {
-      eyebrow: `TAKEAWAY #${slot + 1}`,
-      heading: categoryLabel,
-      summary: clampStoryText(description, 165),
-    };
-    slides.push({
-      id: `takeaway-${slot + 1}`,
-      kind: 'insight',
-      eyebrow: pick.eyebrow,
-      heading: pick.heading,
-      summary: pick.summary,
-      bullets: pick.bullets,
-      imageUrl: `${mediaBase}/slide-${slot + 3}/`,
-      imageAlt: `${pick.heading} visual slide`,
-    });
-  }
-
-  // Slide 6: Final Verdict + Outlink CTA
+  // Slide 6: Verdict & Outlink
   slides.push({
     id: 'full-guide-verdict',
     kind: 'finale',
-    eyebrow: 'BOTTOM LINE VERDICT',
-    heading: 'Ready to Compare Full Details?',
-    summary: clampStoryText(
-      faqs[0]?.answer || sections[0]?.summary || description,
+    stepNumber: '05',
+    eyebrow: 'BOTTOM LINE',
+    heading: 'Explore the Full Benchmark',
+    summary: fitCompleteCopy(
+      faqs[1]?.answer || sections[sections.length - 1]?.summary || description,
       165
     ),
     bullets: [
-      'Complete tier calculators & migration trade-offs',
-      'Copy-ready implementation checklists & FAQs',
+      'Side-by-side tier pricing & unit economics',
+      'Architecture checklists, edge cases & FAQs',
     ],
     imageUrl: `${mediaBase}/slide-6/`,
-    imageAlt: `${storyTitle} full guide summary`,
+    imageAlt: `${storyTitle} full guide CTA`,
   });
 
   return {
@@ -281,48 +327,106 @@ export function buildWebStory(post: WPPost): WebStoryData {
 }
 
 function renderSlideBody(slide: StorySlide, story: WebStoryData, isLast: boolean): string {
-  const bulletsMarkup = slide.bullets?.length
-    ? `<ul class="bullet-list">${slide.bullets
-        .map(b => `<li>${escapeHtml(b)}</li>`)
-        .join('')}</ul>`
-    : '';
+  const isLight = slide.kind === 'light-checklist';
+  const scrimClass = isLight
+    ? 'scrim-box scrim-light-base'
+    : slide.kind === 'cover'
+      ? 'scrim-box scrim-cover'
+      : 'scrim-box scrim-dark';
+  const layerClass = isLight ? 'story-layer story-layer-light' : 'story-layer';
 
-  let centerMarkup = '';
+  let contentMarkup = '';
   if (slide.kind === 'cover') {
-    centerMarkup = `
-      <div class="cover-spacer"></div>
-      <div class="cover-card" animate-in="fly-in-bottom" animate-in-duration="0.45s">
+    contentMarkup = `
+      <div class="cover-wrap" animate-in="fly-in-bottom" animate-in-duration="0.45s">
         <span class="badge">${escapeHtml(slide.eyebrow)}</span>
         <h1 class="cover-title">${escapeHtml(slide.heading)}</h1>
+        <div class="accent-bar"></div>
         <p class="lead-copy">${escapeHtml(slide.summary)}</p>
-        <div class="meta-line">${escapeHtml(story.authorName)} · ${escapeHtml(story.publishedLabel)}</div>
+        <div class="meta-line">By ${escapeHtml(story.authorName)} · ${escapeHtml(story.publishedLabel)}</div>
       </div>`;
   } else if (slide.kind === 'matrix' && slide.items?.length) {
-    centerMarkup = `
-      <div class="panel-header" animate-in="fade-in" animate-in-duration="0.35s">
+    contentMarkup = `
+      <div class="matrix-layout">
+        <div class="section-head" animate-in="fade-in" animate-in-duration="0.35s">
+          <span class="step-label">${escapeHtml(slide.stepNumber)} · ${escapeHtml(slide.eyebrow)}</span>
+          <h2>${escapeHtml(slide.heading)}</h2>
+        </div>
+        <div class="matrix-stack" animate-in="fly-in-bottom" animate-in-duration="0.45s">
+          ${slide.items
+            .map(
+              item => `
+            <div class="matrix-row">
+              <div class="matrix-row-head">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span class="metric-pill">${escapeHtml(item.primaryMetric)}</span>
+              </div>
+              ${item.highlight ? `<p>${escapeHtml(item.highlight)}</p>` : ''}
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>`;
+  } else if (slide.kind === 'spotlight') {
+    const bulletItems = slide.bullets?.length
+      ? `<div class="takeaway-stack">
+          ${slide.bullets
+            .map(
+              (b, idx) =>
+                `<div class="takeaway-row"><span class="takeaway-num">0${idx + 1}</span><span>${escapeHtml(b)}</span></div>`
+            )
+            .join('')}
+        </div>`
+      : '';
+    contentMarkup = `
+      <div class="spotlight-layout" animate-in="fly-in-bottom" animate-in-duration="0.45s">
+        <div class="giant-num">${escapeHtml(slide.stepNumber)}</div>
         <span class="badge">${escapeHtml(slide.eyebrow)}</span>
-        <h2>${escapeHtml(slide.heading)}</h2>
-      </div>
-      <div class="matrix-stack" animate-in="fly-in-bottom" animate-in-duration="0.45s">
-        ${slide.items
-          .map(
-            item => `
-          <div class="matrix-card">
-            <div class="matrix-top">
-              <strong>${escapeHtml(item.name)}</strong>
-              <span class="metric-pill">${escapeHtml(item.primaryMetric)}</span>
-            </div>
-            ${item.highlight ? `<p>${escapeHtml(item.highlight)}</p>` : ''}
-          </div>`
-          )
-          .join('')}
+        <h2 class="spotlight-title">${escapeHtml(slide.heading)}</h2>
+        <div class="accent-bar"></div>
+        ${slide.summary ? `<p class="spotlight-copy">${escapeHtml(slide.summary)}</p>` : ''}
+        ${bulletItems}
+      </div>`;
+  } else if (slide.kind === 'light-checklist') {
+    const checkItems = (slide.bullets || [])
+      .map(
+        b =>
+          `<div class="check-row"><span class="check-mark">&#10003;</span><span>${escapeHtml(b)}</span></div>`
+      )
+      .join('');
+    contentMarkup = `
+      <div class="light-layout" animate-in="fly-in-bottom" animate-in-duration="0.45s">
+        <div class="section-head-light">
+          <span class="step-label-light">${escapeHtml(slide.stepNumber)} · ${escapeHtml(slide.eyebrow)}</span>
+          <h2>${escapeHtml(slide.heading)}</h2>
+          <p>${escapeHtml(slide.summary)}</p>
+        </div>
+        <div class="check-stack">
+          ${checkItems}
+        </div>
+      </div>`;
+  } else if (slide.kind === 'faq') {
+    contentMarkup = `
+      <div class="faq-layout" animate-in="fly-in-bottom" animate-in-duration="0.45s">
+        <div class="faq-tag">
+          <span class="q-badge">Q</span>
+          <span class="faq-eyebrow">${escapeHtml(slide.eyebrow)}</span>
+        </div>
+        <h2 class="faq-question">${escapeHtml(slide.heading)}</h2>
+        <div class="accent-bar"></div>
+        <p class="faq-answer">${escapeHtml(slide.summary)}</p>
       </div>`;
   } else {
-    centerMarkup = `
-      <div class="insight-card" animate-in="fly-in-bottom" animate-in-duration="0.45s">
-        <span class="badge">${escapeHtml(slide.eyebrow)}</span>
-        <h2>${escapeHtml(slide.heading)}</h2>
-        <p class="insight-copy">${escapeHtml(slide.summary)}</p>
+    const bulletsMarkup = slide.bullets?.length
+      ? `<div class="finale-points">${slide.bullets
+          .map(b => `<div class="finale-point"><span class="dot"></span><span>${escapeHtml(b)}</span></div>`)
+          .join('')}</div>`
+      : '';
+    contentMarkup = `
+      <div class="finale-layout" animate-in="fly-in-bottom" animate-in-duration="0.45s">
+        <span class="badge">${escapeHtml(slide.stepNumber)} · ${escapeHtml(slide.eyebrow)}</span>
+        <h2 class="finale-title">${escapeHtml(slide.heading)}</h2>
+        <p class="finale-copy">${escapeHtml(slide.summary)}</p>
         ${bulletsMarkup}
       </div>`;
   }
@@ -330,7 +434,7 @@ function renderSlideBody(slide: StorySlide, story: WebStoryData, isLast: boolean
   const outlinkMarkup = isLast
     ? `
       <amp-story-page-outlink layout="nodisplay">
-        <a href="${escapeHtml(story.articleUrl)}">Read Full Benchmark Guide</a>
+        <a href="${escapeHtml(story.articleUrl)}">Read Full Guide</a>
       </amp-story-page-outlink>`
     : '';
 
@@ -340,13 +444,13 @@ function renderSlideBody(slide: StorySlide, story: WebStoryData, isLast: boolean
         <amp-img src="${escapeHtml(slide.imageUrl)}" width="720" height="1280" layout="responsive" alt="${escapeHtml(slide.imageAlt)}"></amp-img>
       </amp-story-grid-layer>
       <amp-story-grid-layer template="vertical" class="scrim-layer">
-        <div class="scrim-box"></div>
+        <div class="${scrimClass}"></div>
       </amp-story-grid-layer>
-      <amp-story-grid-layer template="vertical" class="story-layer">
+      <amp-story-grid-layer template="vertical" class="${layerClass}">
         <div class="brand-header">
-          <span class="brand-chip">ToolValueLab</span>
+          <span class="brand-name ${isLight ? 'brand-dark' : ''}"><span class="brand-dot"></span>ToolValueLab</span>
         </div>
-        ${centerMarkup}
+        ${contentMarkup}
       </amp-story-grid-layer>${outlinkMarkup}
     </amp-story-page>`;
 }
@@ -406,6 +510,7 @@ export function renderAmpStoryHtml(story: WebStoryData, options: { noindex?: boo
   <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1" />
   <script async src="https://cdn.ampproject.org/v0.js"></script>
   <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <title>${escapeHtml(story.title)} — Web Story | ${escapeHtml(SITE_NAME)}</title>
   <meta name="description" content="${escapeHtml(story.description)}" />
   <meta name="robots" content="${robots}" />
@@ -424,8 +529,9 @@ export function renderAmpStoryHtml(story: WebStoryData, options: { noindex?: boo
   <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
   <style amp-custom>
     amp-story {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #f8fafc;
+      letter-spacing: -0.01em;
     }
     .scrim-layer {
       padding: 0;
@@ -433,142 +539,420 @@ export function renderAmpStoryHtml(story: WebStoryData, options: { noindex?: boo
     .scrim-box {
       width: 100%;
       height: 100%;
-      background: linear-gradient(180deg, rgba(6, 10, 22, 0.35) 0%, rgba(6, 10, 22, 0.58) 45%, rgba(6, 10, 22, 0.92) 100%);
+    }
+    .scrim-dark {
+      background: linear-gradient(
+        180deg,
+        rgba(8, 12, 24, 0.42) 0%,
+        rgba(8, 12, 24, 0.28) 28%,
+        rgba(8, 12, 24, 0.72) 58%,
+        rgba(6, 9, 19, 0.94) 100%
+      );
+    }
+    .scrim-cover {
+      background: linear-gradient(
+        180deg,
+        rgba(8, 12, 24, 0.35) 0%,
+        rgba(8, 12, 24, 0.08) 38%,
+        rgba(8, 12, 24, 0.85) 68%,
+        rgba(6, 9, 19, 0.97) 100%
+      );
+    }
+    .scrim-light-base {
+      background: linear-gradient(
+        180deg,
+        rgba(248, 250, 252, 0.28) 0%,
+        rgba(248, 250, 252, 0.35) 100%
+      );
     }
     .story-layer {
-      padding: 64px 24px 88px;
-      align-content: space-between;
+      padding: 58px 24px 108px;
+      grid-template-rows: auto 1fr;
+      align-content: stretch;
       color: #f8fafc;
+    }
+    .story-layer-light {
+      color: #0f172a;
+    }
+    .cover-wrap {
+      align-self: end;
+      background: rgba(7, 10, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px 18px;
     }
     .brand-header {
       display: flex;
-      justify-content: flex-start;
+      align-items: center;
     }
-    .brand-chip {
-      display: inline-block;
-      font-size: 12px;
+    .brand-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 5px 12px;
+      color: rgba(248, 250, 252, 0.94);
+      background: rgba(8, 12, 24, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #e2e8f0;
     }
-    .cover-spacer {
-      min-height: 80px;
+    .brand-name.brand-dark {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+    .theme-software-reviews .brand-dot,
+    .theme-software-reviews .accent-bar,
+    .theme-software-reviews .q-badge,
+    .theme-software-reviews .dot {
+      background: #ff3b6b;
+    }
+    .theme-business-software .brand-dot,
+    .theme-business-software .accent-bar,
+    .theme-business-software .q-badge,
+    .theme-business-software .dot {
+      background: #10b981;
+    }
+    .theme-cloud-hosting .brand-dot,
+    .theme-cloud-hosting .accent-bar,
+    .theme-cloud-hosting .q-badge,
+    .theme-cloud-hosting .dot {
+      background: #60a5fa;
+    }
+    .accent-bar {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: #38bdf8;
+      margin: 14px 0;
     }
     .badge {
       display: inline-block;
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
+      font-weight: 700;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      padding: 5px 11px;
-      border-radius: 999px;
+      padding: 4px 10px;
+      border-radius: 6px;
       margin-bottom: 12px;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.52);
+      background: rgba(56, 189, 248, 0.16);
       color: #7dd3fc;
     }
-    .theme-software-reviews .badge {
-      background: rgba(255, 69, 104, 0.2);
-      border-color: rgba(255, 69, 104, 0.58);
-      color: #fda4af;
+    .theme-software-reviews .badge,
+    .theme-software-reviews .step-label {
+      color: #ff809f;
+      background: rgba(255, 59, 107, 0.16);
     }
-    .theme-business-software .badge {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: rgba(52, 211, 153, 0.52);
+    .theme-business-software .badge,
+    .theme-business-software .step-label {
       color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
     }
-    .theme-cloud-hosting .badge {
-      background: rgba(96, 165, 250, 0.2);
-      border-color: rgba(96, 165, 250, 0.55);
+    .theme-cloud-hosting .badge,
+    .theme-cloud-hosting .step-label {
       color: #93c5fd;
+      background: rgba(96, 165, 250, 0.16);
     }
-    .cover-card, .insight-card {
-      background: rgba(11, 17, 32, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 20px;
-      padding: 22px 20px;
-    }
+
+    /* Slide 1 Cover */
     .cover-title {
       font-size: 25px;
-      line-height: 1.22;
-      font-weight: 800;
-      margin: 0 0 12px;
-      color: #ffffff;
-    }
-    h2 {
-      font-size: 22px;
-      line-height: 1.25;
-      font-weight: 800;
-      margin: 0 0 10px;
-      color: #ffffff;
-    }
-    .lead-copy, .insight-copy {
-      font-size: 15px;
-      line-height: 1.5;
-      color: #cbd5e1;
+      line-height: 1.24;
+      font-weight: 700;
       margin: 0;
+      color: #ffffff;
+      letter-spacing: -0.025em;
+    }
+    .lead-copy {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin: 0 0 16px;
     }
     .meta-line {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 12px;
       font-weight: 600;
       color: #94a3b8;
     }
-    .panel-header {
-      margin-bottom: 10px;
+
+    /* Slide 2 Scoreboard Matrix */
+    .matrix-layout {
+      display: grid;
+      gap: 12px;
+      align-self: center;
+    }
+    .section-head {
+      background: rgba(7, 10, 20, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .section-head .step-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }
+    .section-head h2 {
+      font-size: 21px;
+      line-height: 1.25;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
     }
     .matrix-stack {
       display: grid;
       gap: 10px;
     }
-    .matrix-card {
-      background: rgba(11, 17, 32, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
+    .matrix-row {
+      background: rgba(8, 12, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 3px solid #38bdf8;
+      border-radius: 12px;
       padding: 12px 14px;
     }
-    .matrix-top {
+    .theme-software-reviews .matrix-row { border-left-color: #ff3b6b; }
+    .theme-business-software .matrix-row { border-left-color: #10b981; }
+    .theme-cloud-hosting .matrix-row { border-left-color: #60a5fa; }
+    .matrix-row-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 5px;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 6px;
     }
-    .matrix-top strong {
+    .matrix-row-head strong {
       font-size: 15px;
+      font-weight: 700;
       color: #ffffff;
     }
     .metric-pill {
       font-size: 12px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      font-weight: 600;
       color: #f8fafc;
-      text-align: right;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px 9px;
+      border-radius: 6px;
     }
-    .matrix-card p {
+    .matrix-row p {
       font-size: 13px;
-      line-height: 1.4;
+      line-height: 1.45;
       color: #cbd5e1;
       margin: 0;
     }
-    .bullet-list {
-      margin: 12px 0 0;
-      padding-left: 18px;
-      color: #e2e8f0;
-      font-size: 14px;
-      line-height: 1.45;
+
+    /* Slide 3 Spotlight */
+    .spotlight-layout {
+      align-self: center;
+      background: rgba(9, 13, 25, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px 18px;
     }
-    .bullet-list li {
+    .giant-num {
+      font-size: 46px;
+      line-height: 1;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.12);
+      margin-bottom: 4px;
+      letter-spacing: -0.04em;
+    }
+    .spotlight-title {
+      font-size: 23px;
+      line-height: 1.24;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+    .spotlight-copy {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin: 0 0 18px;
+    }
+    .takeaway-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .takeaway-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .takeaway-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* Slide 4 Light Editorial Contrast */
+    .light-layout {
+      align-self: center;
+      display: grid;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .step-label-light {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #ef2458;
       margin-bottom: 6px;
+    }
+    .theme-business-software .step-label-light { color: #059669; }
+    .theme-ai-tools .step-label-light { color: #0284c7; }
+    .theme-cloud-hosting .step-label-light { color: #2563eb; }
+    .section-head-light h2 {
+      font-size: 21px;
+      line-height: 1.24;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 8px;
+    }
+    .section-head-light p {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #334155;
+      margin: 0;
+    }
+    .check-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .check-mark {
+      font-weight: 800;
+      color: #10b981;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    /* Slide 5 Centered Q&A Spotlight */
+    .faq-layout {
+      align-self: center;
+      background: rgba(9, 13, 25, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 22px 18px;
+    }
+    .faq-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .q-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .faq-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+    .faq-question {
+      font-size: 24px;
+      line-height: 1.28;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .faq-answer {
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    /* Slide 6 Finale */
+    .finale-layout {
+      align-self: center;
+      background: rgba(9, 13, 25, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 22px 18px;
+    }
+    .finale-title {
+      font-size: 25px;
+      line-height: 1.22;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 12px;
+    }
+    .finale-copy {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin: 0 0 20px;
+    }
+    .finale-points {
+      display: grid;
+      gap: 10px;
+    }
+    .finale-point {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #f8fafc;
+      font-weight: 500;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #38bdf8;
     }
   </style>
   <script type="application/ld+json">${jsonLdString}</script>
