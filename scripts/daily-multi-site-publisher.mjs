@@ -112,16 +112,19 @@ async function runDailyMultiSitePublish() {
       if (committed) {
         const pushed = runGit(rootDir, ['push', 'origin', 'main']);
         if (pushed) {
+          const tvlPingUrls = ['https://toolvaluelab.com/', 'https://toolvaluelab.com/stories/'];
           for (const slug of promotedTvlSlugs) {
             const liveUrl = `https://toolvaluelab.com/${slug}/`;
+            const storyUrl = `https://toolvaluelab.com/stories/${slug}/`;
             await waitForLiveUrl(liveUrl, 120000);
+            await waitForLiveUrl(storyUrl, 60000);
             await pingGoogleIndexing(liveUrl);
+            await pingGoogleIndexing(storyUrl);
+            tvlPingUrls.push(liveUrl, storyUrl);
           }
           await pingGoogleIndexing('https://toolvaluelab.com/');
-          await pingIndexNow(
-            ['https://toolvaluelab.com/', ...promotedTvlSlugs.map(slug => `https://toolvaluelab.com/${slug}/`)],
-            { host: 'toolvaluelab.com', rootDir, dryRun }
-          );
+          await pingGoogleIndexing('https://toolvaluelab.com/stories/');
+          await pingIndexNow(tvlPingUrls, { host: 'toolvaluelab.com', rootDir, dryRun });
         }
       }
     }

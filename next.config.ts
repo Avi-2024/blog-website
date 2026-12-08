@@ -23,7 +23,7 @@ const config:NextConfig={
         {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},
         ...(shouldBlockIndexing()?[{key:'X-Robots-Tag',value:'noindex, nofollow'}]:[]),
       ]},
-      ...['/sitemap.xml','/feed/'].map(source=>({source,headers:[
+      ...['/sitemap.xml','/stories-sitemap.xml','/feed/'].map(source=>({source,headers:[
         {key:'Cache-Control',value:'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'},
       ]})),
       ...['/admin/:path*','/preview/:path*','/api/:path*'].map(source=>({source,headers:[
