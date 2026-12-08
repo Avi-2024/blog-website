@@ -159,7 +159,8 @@
         "business-software",
         "career-digital-skills"
       ],
-      "status": "queued"
+      "status": "published_live",
+      "wpPostId": 4069
     },
     {
       "day": 14,
