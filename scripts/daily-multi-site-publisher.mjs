@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pingGoogleIndexing, publishNexiloArticle } from './publish-nexilo-editorial.mjs';
+import { publishNexiloArticle } from './publish-nexilo-editorial.mjs';
 import { runSyndication } from './syndicate-articles.mjs';
 import { pingIndexNow } from './indexnow.mjs';
 import { syncGithubBenchmarks } from './sync-github-benchmarks.mjs';
@@ -23,7 +23,7 @@ async function waitForLiveUrl(url, maxWaitMs = 120000) {
   const deadline = Date.now() + maxWaitMs;
   while (Date.now() < deadline) {
     try {
-      const r = await fetch(url, { redirect: 'manual' });
+      const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
       if (r.status === 200) {
         console.log(`[Deploy Check] Live HTTP 200 -> ${url}`);
         return true;
@@ -33,7 +33,7 @@ async function waitForLiveUrl(url, maxWaitMs = 120000) {
     }
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
-  console.warn(`[Deploy Check] Timed out waiting for HTTP 200 -> ${url}; submitting ping anyway.`);
+  console.warn(`[Deploy Check] Timed out waiting for HTTP 200 -> ${url}; skipping IndexNow for this URL.`);
   return false;
 }
 
@@ -116,14 +116,9 @@ async function runDailyMultiSitePublish() {
           for (const slug of promotedTvlSlugs) {
             const liveUrl = `https://toolvaluelab.com/${slug}/`;
             const storyUrl = `https://toolvaluelab.com/stories/${slug}/`;
-            await waitForLiveUrl(liveUrl, 120000);
-            await waitForLiveUrl(storyUrl, 60000);
-            await pingGoogleIndexing(liveUrl);
-            await pingGoogleIndexing(storyUrl);
-            tvlPingUrls.push(liveUrl, storyUrl);
+            if (await waitForLiveUrl(liveUrl, 120000)) tvlPingUrls.push(liveUrl);
+            if (await waitForLiveUrl(storyUrl, 60000)) tvlPingUrls.push(storyUrl);
           }
-          await pingGoogleIndexing('https://toolvaluelab.com/');
-          await pingGoogleIndexing('https://toolvaluelab.com/stories/');
           await pingIndexNow(tvlPingUrls, { host: 'toolvaluelab.com', rootDir, dryRun });
         }
       }
