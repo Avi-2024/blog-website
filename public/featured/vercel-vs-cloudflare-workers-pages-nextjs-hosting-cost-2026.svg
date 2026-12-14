@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1020" cy="120" r="220" fill="#f97316" opacity="0.12"/>
+  <circle cx="180" cy="520" r="180" fill="#eab308" opacity="0.10"/>
+  <rect x="72" y="74" width="320" height="40" rx="20" fill="#f97316" opacity="0.18" stroke="#f97316" stroke-width="1.5"/>
+  <text x="94" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#f97316">HOSTING COST 2026</text>
+  <text x="72" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="800" fill="#f8fafc">Vercel vs Cloudflare Workers &amp; Pages: Next.js</text>
+  <text x="72" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="800" fill="#f8fafc">Hosting Cost &amp; Free Tier (2026)</text>
+  <text x="72" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#94a3b8">Bandwidth Egress, Seat Fees &amp; Edge Runtime Limits</text>
+  <rect x="72" y="430" width="1056" height="6" rx="3" fill="url(#acc)"/>
+  <text x="72" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#cbd5e1">2026 Verified Pricing &amp; Engineering Benchmark</text>
+</svg>
