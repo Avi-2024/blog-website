@@ -11,6 +11,20 @@ function getTodayIst() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 }
 
+const JUNK_CONTENT_PATTERN = /\b(gpt-?6|iphone\s*18|scooty\s*yojana|swanath)\b/i;
+
+function validateEditorialQuality(data, fileName, minWords = 500) {
+  const html = data.html || data.content || '';
+  const words = html.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  if (words < minWords) {
+    return `Too thin (${words}w < ${minWords}w minimum) in ${fileName}`;
+  }
+  if (JUNK_CONTENT_PATTERN.test(`${data.title || ''} ${html}`)) {
+    return `Speculative/junk keyword detected in ${fileName}`;
+  }
+  return null;
+}
+
 function runGit(rootDir, args) {
   const res = spawnSync('git', args, { cwd: rootDir, encoding: 'utf8' });
   if (res.status !== 0) {
@@ -62,6 +76,11 @@ async function runDailyMultiSitePublish() {
         const data = JSON.parse(readFileSync(qPath, 'utf8'));
         if (data.publishDate && data.publishDate > today) {
           console.log(`[ToolValueLab] Keeping ${f} queued (publishDate=${data.publishDate} > ${today}).`);
+          continue;
+        }
+        const tvlQualityErr = validateEditorialQuality(data, f, 500);
+        if (tvlQualityErr) {
+          console.warn(`[ToolValueLab Quality Gate] Skipping ${tvlQualityErr}`);
           continue;
         }
         if (data.imageFile) {
@@ -155,6 +174,11 @@ async function runDailyMultiSitePublish() {
           }
           if (data.publishDate && data.publishDate > today) {
             console.log(`[NexiloLabs] Keeping ${f} queued (publishDate=${data.publishDate} > ${today}).`);
+            continue;
+          }
+          const nexQualityErr = validateEditorialQuality(data, f, 500);
+          if (nexQualityErr) {
+            console.warn(`[NexiloLabs Quality Gate] Skipping ${nexQualityErr}`);
             continue;
           }
           if (dryRun) {
