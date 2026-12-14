@@ -4,7 +4,7 @@
   "focus": "Strictly Foreign / Tier-1 Markets (US, UK, Europe, Australia), USD Benchmarks, SOC2/GDPR Compliance, In-Depth SaaS Comparisons",
   "cycle": 2,
   "automation_frequency": "daily",
-  "total_cycle_days": 14,
+  "total_cycle_days": 21,
   "posts": [
     {
       "day": 1,
@@ -173,6 +173,90 @@
       ],
       "imageFile": "featured/resend-vs-postmark-vs-aws-ses-saas-transactional-email-2026.svg",
       "status": "published_live"
+    },
+    {
+      "day": 15,
+      "date": "2026-12-14",
+      "slug": "clerk-vs-auth0-vs-better-auth-nextjs-pricing-2026",
+      "title": "Clerk vs Auth0 vs Better Auth: Next.js Authentication Pricing at 50k MAU (2026)",
+      "categorySlugs": [
+        "software-reviews",
+        "ai-tools"
+      ],
+      "imageFile": "featured/clerk-vs-auth0-vs-better-auth-nextjs-pricing-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 16,
+      "date": "2026-12-15",
+      "slug": "sentry-vs-axiom-vs-better-stack-nextjs-logging-cost-2026",
+      "title": "Sentry vs Axiom vs Better Stack: Real Observability Cost for SaaS Apps (2026)",
+      "categorySlugs": [
+        "cloud-hosting",
+        "software-reviews"
+      ],
+      "imageFile": "featured/sentry-vs-axiom-vs-better-stack-nextjs-logging-cost-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 17,
+      "date": "2026-12-16",
+      "slug": "upstash-redis-vs-valkey-serverless-rate-limiting-cost-2026",
+      "title": "Upstash Redis vs Self-Hosted Valkey: Edge Rate-Limiting Cost Breakdown (2026)",
+      "categorySlugs": [
+        "cloud-hosting",
+        "business-software"
+      ],
+      "imageFile": "featured/upstash-redis-vs-valkey-serverless-rate-limiting-cost-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 18,
+      "date": "2026-12-17",
+      "slug": "stripe-vs-paddle-vs-lemon-squeezy-saas-merchant-fees-2026",
+      "title": "Stripe vs Paddle vs Lemon Squeezy: Global SaaS Tax & Merchant of Record Fees (2026)",
+      "categorySlugs": [
+        "business-software",
+        "software-reviews"
+      ],
+      "imageFile": "featured/stripe-vs-paddle-vs-lemon-squeezy-saas-merchant-fees-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 19,
+      "date": "2026-12-18",
+      "slug": "playwright-vs-cypress-ci-parallel-testing-cost-2026",
+      "title": "Playwright vs Cypress in 2026: CI Sharding Speed & Cloud Runner Cost Compared",
+      "categorySlugs": [
+        "software-reviews",
+        "ai-tools"
+      ],
+      "imageFile": "featured/playwright-vs-cypress-ci-parallel-testing-cost-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 20,
+      "date": "2026-12-19",
+      "slug": "trigger-dev-vs-inngest-vs-bullmq-background-jobs-2026",
+      "title": "Trigger.dev vs Inngest vs BullMQ: Long-Running AI Agent Job Queues (2026)",
+      "categorySlugs": [
+        "cloud-hosting",
+        "ai-tools"
+      ],
+      "imageFile": "featured/trigger-dev-vs-inngest-vs-bullmq-background-jobs-2026.svg",
+      "status": "queued"
+    },
+    {
+      "day": 21,
+      "date": "2026-12-20",
+      "slug": "linear-vs-jira-vs-shortcut-engineering-team-roi-2026",
+      "title": "Linear vs Jira vs Shortcut: Engineering Workflow Speed & Per-Seat Pricing (2026)",
+      "categorySlugs": [
+        "business-software",
+        "software-reviews"
+      ],
+      "imageFile": "featured/linear-vs-jira-vs-shortcut-engineering-team-roi-2026.svg",
+      "status": "queued"
     }
   ]
 }
