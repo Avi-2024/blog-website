@@ -153,6 +153,7 @@ async function runDailyMultiSitePublish() {
 
   // 2. Target 2: NexiloLabs (WordPress / India AI Ecosystem)
   console.log('\n--- TARGET 2: NexiloLabs (WordPress Site) ---');
+  const PAUSE_NEXILOLABS_PUBLISHING = process.env.RESUME_NEXILOLABS !== 'true';
   let nexiloUpdated = false;
   try {
     const nexiloDir = path.join(rootDir, 'editorial', 'nexilolabs');
@@ -161,7 +162,9 @@ async function runDailyMultiSitePublish() {
       ? JSON.parse(readFileSync(nexiloSchedulePath, 'utf8'))
       : null;
 
-    if (existsSync(nexiloDir)) {
+    if (PAUSE_NEXILOLABS_PUBLISHING) {
+      console.log('[NexiloLabs] New post publishing PAUSED by user request (SEO monitoring & existing URL optimization remain active).');
+    } else if (existsSync(nexiloDir)) {
       const files = readdirSync(nexiloDir).filter(f => f.endsWith('.json') && !f.includes('schedule')).sort();
       console.log(`Found ${files.length} NexiloLabs editorial files.`);
       for (const f of files) {
