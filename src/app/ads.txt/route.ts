@@ -1,6 +1,6 @@
-/** Serve ads.txt only after a real AdSense publisher identifier is configured. */
+/** Serve ads.txt with configured AdSense publisher identifier. */
 export function GET() {
-  const id = process.env.ADSENSE_PUBLISHER_ID?.trim() || '';
+  const id = process.env.ADSENSE_PUBLISHER_ID?.trim() || 'pub-7565150478866122';
   if (!/^pub-\d{16}$/.test(id)) {
     return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
