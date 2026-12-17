@@ -75,26 +75,28 @@ async function getSuggest(q, gl = 'us') {
   }
 }
 
-async function getGscQueries(token, siteUrl, days = 28) {
+async function getGscRows(token, siteUrl, dimensions = ['query'], days = 28, rowLimit = 25) {
   const end = new Date().toISOString().slice(0, 10);
   const start = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   const r = await fetchUrl(
     `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
     'POST',
     { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    { startDate: start, endDate: end, dimensions: ['query'], rowLimit: 25 }
+    { startDate: start, endDate: end, dimensions, rowLimit }
   );
   return JSON.parse(r.raw).rows || [];
 }
 
 async function main() {
   const token = await getAccessToken();
-  const [trendsUs, trendsIn, tvlQueries, nexiloQueries] = await Promise.all([
+  const [trendsUs, trendsIn, tvlQueries, tvlPages, nexiloQueries] = await Promise.all([
     getGoogleTrends('US').catch(() => []),
     getGoogleTrends('IN').catch(() => []),
-    getGscQueries(token, 'sc-domain:toolvaluelab.com', 28).catch(() => []),
-    getGscQueries(token, 'https://nexilolabs.com/', 28).catch(() => []),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['query'], 28, 30).catch(() => []),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['page'], 28, 50).catch(() => []),
+    getGscRows(token, 'https://nexilolabs.com/', ['query'], 28, 25).catch(() => []),
   ]);
+  const imagesPages = tvlPages.filter((r) => r.keys[0]?.includes('images.toolvaluelab.com'));
 
   const techPattern = /\b(ai|openai|claude|gemini|chatgpt|google|microsoft|apple|nvidia|saas|software|app|code|coding|github|vercel|stripe|pdf|image|pan|ssc|upsc|exam|tech|cloud)\b/i;
   const usTech = trendsUs.filter((x) => techPattern.test(x.title));
@@ -106,6 +108,9 @@ async function main() {
     { q: 'auth0 alternatives', gl: 'us' },
     { q: 'signature resizer 140x60', gl: 'in' },
     { q: 'pan card photo size', gl: 'in' },
+    { q: 'compress image to 20kb', gl: 'in' },
+    { q: 'webp to png transparent', gl: 'us' },
+    { q: 'passport photo resizer online', gl: 'us' },
   ];
   const suggests = [];
   for (const s of seeds) {
@@ -126,16 +131,19 @@ async function main() {
     '## 3. GSC 28d Top Queries (ToolValueLab + Images)',
     ...tvlQueries.slice(0, 15).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`),
     '',
-    '## 4. GSC 28d Top Queries (NexiloLabs)',
+    '## 4. GSC 28d Top Pages (images.toolvaluelab.com)',
+    ...(imagesPages.length ? imagesPages.map((r) => `- clicks=${r.clicks} imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No page rows yet']),
+    '',
+    '## 5. GSC 28d Top Queries (NexiloLabs)',
     ...(nexiloQueries.length ? nexiloQueries.slice(0, 10).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No query rows yet']),
     '',
-    '## 5. Google Autocomplete Long-Tail Checks',
+    '## 6. Google Autocomplete Long-Tail Checks',
     ...suggests.map((s) => `- [${s.gl.toUpperCase()} "${s.q}"]: ${s.results.join(' | ') || 'none'}`),
   ];
 
   fs.writeFileSync(REPORT_PATH, lines.join('\n') + '\n', 'utf8');
   console.log(`Saved daily keyword & trend report -> ${REPORT_PATH}`);
-  console.log(`US Trends: ${trendsUs.length} (tech: ${usTech.length}) | IN Trends: ${trendsIn.length} (tech: ${inTech.length}) | TVL GSC rows: ${tvlQueries.length}`);
+  console.log(`US Trends: ${trendsUs.length} (tech: ${usTech.length}) | IN Trends: ${trendsIn.length} (tech: ${inTech.length}) | TVL GSC rows: ${tvlQueries.length} | Images pages: ${imagesPages.length}`);
 }
 
 main().catch((e) => {
