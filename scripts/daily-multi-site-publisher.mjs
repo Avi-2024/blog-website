@@ -90,6 +90,24 @@ async function runDailyMultiSitePublish() {
             continue;
           }
         }
+        if (data.seo) {
+          let changed = false;
+          if (typeof data.seo.title === 'string' && data.seo.title.length > 60) {
+            let trimmed = data.seo.title.replace(/\s*[-|]\s*ToolValueLab\s*$/i, '').trim();
+            if (trimmed.length > 60) {
+              trimmed = trimmed.slice(0, 60).replace(/\s+\S*$/, '').trim();
+            }
+            data.seo.title = trimmed;
+            changed = true;
+          }
+          if (typeof data.seo.description === 'string' && data.seo.description.length > 160) {
+            data.seo.description = data.seo.description.slice(0, 160).replace(/\s+\S*$/, '').trim();
+            changed = true;
+          }
+          if (changed && !dryRun) {
+            writeFileSync(qPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+          }
+        }
         const destPath = path.join(tvlLiveDir, f);
         if (dryRun) {
           console.log(`[ToolValueLab DRY-RUN] Would promote ${f} -> editorial/${f}`);
