@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg3)"/>
+  <rect x="60" y="70" width="1080" height="490" rx="24" fill="#0b1120" stroke="#10b981" stroke-width="2"/>
+  <text x="110" y="155" fill="#34d399" font-family="system-ui,sans-serif" font-size="24" font-weight="700">TOOLVALUELAB · SMALL BUSINESS GROWTH (2026)</text>
+  <text x="110" y="235" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="44" font-weight="800">AI Marketing Automation</text>
+  <text x="110" y="295" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="34" font-weight="700">for Small Businesses (2026)</text>
+  <text x="110" y="355" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="26">HubSpot Starter vs ActiveCampaign vs Brevo vs Klaviyo</text>
+  <rect x="110" y="405" width="970" height="90" rx="14" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+  <text x="145" y="460" fill="#a7f3d0" font-family="system-ui,sans-serif" font-size="24" font-weight="600">Compare Contact Limits · AI Sequences · CRM Sync · Monthly Cost</text>
+</svg>
