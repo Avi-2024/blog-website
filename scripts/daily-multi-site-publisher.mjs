@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pingGoogleIndexing, publishNexiloArticle } from './publish-nexilo-editorial.mjs';
+import { publishNexiloArticle } from './publish-nexilo-editorial.mjs';
 import { runSyndication } from './syndicate-articles.mjs';
 import { pingIndexNow } from './indexnow.mjs';
 import { syncGithubBenchmarks } from './sync-github-benchmarks.mjs';
@@ -37,7 +37,7 @@ async function waitForLiveUrl(url, maxWaitMs = 120000) {
   const deadline = Date.now() + maxWaitMs;
   while (Date.now() < deadline) {
     try {
-      const r = await fetch(url, { redirect: 'manual' });
+      const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
       if (r.status === 200) {
         console.log(`[Deploy Check] Live HTTP 200 -> ${url}`);
         return true;
@@ -47,7 +47,7 @@ async function waitForLiveUrl(url, maxWaitMs = 120000) {
     }
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
-  console.warn(`[Deploy Check] Timed out waiting for HTTP 200 -> ${url}; submitting ping anyway.`);
+  console.warn(`[Deploy Check] Timed out waiting for HTTP 200 -> ${url}; skipping indexing notification.`);
   return false;
 }
 
@@ -138,7 +138,9 @@ async function runDailyMultiSitePublish() {
       const res = spawnSync(process.execPath, [
         path.join(rootDir, 'scripts', 'auto-publish-editorial.mjs')
       ], { cwd: rootDir, stdio: 'inherit', env: process.env });
-      if (res.error) console.warn('[ToolValueLab Error]', res.error.message);
+      if (res.error || res.status !== 0) {
+        throw new Error(`ToolValueLab CMS publish failed: ${res.error?.message || `exit code ${res.status}`}`);
+      }
     } else if (!dryRun && promotedTvlSlugs.length > 0) {
       console.log('[ToolValueLab] DATABASE_URL unset locally; committing promoted JSONs so Vercel build publishes automatically.');
     }
@@ -149,24 +151,22 @@ async function runDailyMultiSitePublish() {
       if (committed) {
         const pushed = runGit(rootDir, ['push', 'origin', 'main']);
         if (pushed) {
-          const tvlPingUrls = ['https://toolvaluelab.com/', 'https://toolvaluelab.com/stories/'];
+          const tvlPingUrls = [];
           for (const slug of promotedTvlSlugs) {
             const liveUrl = `https://toolvaluelab.com/${slug}/`;
             const storyUrl = `https://toolvaluelab.com/stories/${slug}/`;
-            await waitForLiveUrl(liveUrl, 120000);
-            await waitForLiveUrl(storyUrl, 60000);
-            await pingGoogleIndexing(liveUrl);
-            await pingGoogleIndexing(storyUrl);
-            tvlPingUrls.push(liveUrl, storyUrl);
+            if (await waitForLiveUrl(liveUrl, 120000)) tvlPingUrls.push(liveUrl);
+            if (await waitForLiveUrl(storyUrl, 60000)) tvlPingUrls.push(storyUrl);
           }
-          await pingGoogleIndexing('https://toolvaluelab.com/');
-          await pingGoogleIndexing('https://toolvaluelab.com/stories/');
-          await pingIndexNow(tvlPingUrls, { host: 'toolvaluelab.com', rootDir, dryRun });
+          if (tvlPingUrls.length > 0) {
+            await pingIndexNow(tvlPingUrls, { host: 'toolvaluelab.com', rootDir, dryRun });
+          }
         }
       }
     }
   } catch (e) {
     console.error('[ToolValueLab Exception]', e.message);
+    process.exitCode = 1;
   }
 
   // 2. Target 2: NexiloLabs (WordPress / India AI Ecosystem)
@@ -244,6 +244,7 @@ async function runDailyMultiSitePublish() {
     }
   } catch (e) {
     console.error('[NexiloLabs Exception]', e.message);
+    process.exitCode = 1;
   }
 
   console.log('\n--- TARGET 3: Off-Page Canonical Syndication, Share-Kits & GitHub Benchmarks ---');
@@ -259,6 +260,7 @@ async function runDailyMultiSitePublish() {
     }
   } catch (e) {
     console.warn('[Syndication Exception]', e.message);
+    process.exitCode = 1;
   }
 
   console.log('\n=====================================================');
@@ -266,4 +268,7 @@ async function runDailyMultiSitePublish() {
   console.log('=====================================================');
 }
 
-runDailyMultiSitePublish().catch(console.error);
+runDailyMultiSitePublish().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
