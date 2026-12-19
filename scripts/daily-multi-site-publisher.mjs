@@ -6,6 +6,7 @@ import { pingGoogleIndexing, publishNexiloArticle } from './publish-nexilo-edito
 import { runSyndication } from './syndicate-articles.mjs';
 import { pingIndexNow } from './indexnow.mjs';
 import { syncGithubBenchmarks } from './sync-github-benchmarks.mjs';
+import { runSocialBroadcast } from './social-broadcast.mjs';
 
 function getTodayIst() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -249,6 +250,7 @@ async function runDailyMultiSitePublish() {
   console.log('\n--- TARGET 3: Off-Page Canonical Syndication, Share-Kits & GitHub Benchmarks ---');
   try {
     await runSyndication({ rootDir, today, dryRun, maxPerSite: 1 });
+    await runSocialBroadcast({ rootDir, dryRun, maxPerSite: 1 });
     syncGithubBenchmarks({ rootDir, dryRun });
     if (!dryRun) {
       runGit(rootDir, ['add', 'editorial/syndication-state.json', 'editorial/share-kits/']);
