@@ -67,6 +67,12 @@ Production stays **noindex** until `STAGING_NOINDEX=false` is set intentionally.
 
 `vercel.json` uses a daily `03:00 UTC` cron for compatibility with Vercel Hobby. The app also publishes due posts when public content is requested. **This is not precise scheduling**: exact-time publication requires an appropriately frequent authorized scheduler or a supported paid hosting plan.
 
+The separate Antigravity daily publisher runs `node scripts/daily-multi-site-publisher.mjs --dry-run` for a preview. NexiloLabs publishing stays paused unless `RESUME_NEXILOLABS=true` is explicitly set. Before resuming it, revoke the old WordPress application password that was committed to Git history and configure `NEXILO_WP_USER` and `NEXILO_WP_APP_PASSWORD` privately in the scheduler. Do not add these values to Git or logs.
+
+Keyword research runs `node scripts/daily-keyword-trend-research.mjs`. Set `GSC_SERVICE_ACCOUNT_FILE` to a private Google service-account JSON file; optionally set `KEYWORD_REPORT_PATH`. The report defaults to the ignored `reports/daily-keyword-trends-latest.md` file. A failed Search Console request exits with an error so the schedule cannot report missing metrics as zero results.
+
+Ordinary articles and Web Stories are discoverable through the sitemap and internal links. IndexNow is sent only for URLs confirmed live with HTTP 200. Google's Indexing API is reserved for eligible job posting and livestream pages, so the daily publisher does not call it for these sites.
+
 ### Advertising
 
 The code deliberately does **not** turn on ads or claim approval. Configure `ADSENSE_PUBLISHER_ID=pub-1234567890123456` only after receiving your real ID; `/ads.txt` will then serve the authorized seller declaration. The example ID is not valid for your site. Before introducing AdSense scripts/slots, get site approval, publish complete and accurate legal/trust pages, and implement applicable privacy/consent controls (including a Google-certified CMP when required). Do not overrun articles with ads or misrepresent affiliate partnerships.

@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import https from 'node:https';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CREDS_PATH = 'C:/Users/abis3/Downloads/gen-lang-client-0133457856-7352fb77f4c9.json';
-const REPORT_PATH = 'C:/Users/abis3/.gemini/antigravity/brain/dc4b86dc-acd0-4d70-a1ba-d3269093df13/scratch/daily-keyword-trends-latest.md';
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPORT_PATH = process.env.KEYWORD_REPORT_PATH || path.join(ROOT_DIR, 'reports', 'daily-keyword-trends-latest.md');
 
 function fetchUrl(url, method = 'GET', headers = {}, body = null) {
   return new Promise((resolve, reject) => {
@@ -15,6 +17,7 @@ function fetchUrl(url, method = 'GET', headers = {}, body = null) {
         method,
         family: 4,
         headers: { 'User-Agent': 'Mozilla/5.0', ...headers },
+        timeout: 15000,
       }, (res) => {
         let data = '';
         res.on('data', (c) => (data += c));
@@ -24,6 +27,7 @@ function fetchUrl(url, method = 'GET', headers = {}, body = null) {
         if (n < 3) setTimeout(() => attempt(n + 1), 800 * n);
         else reject(err);
       });
+      req.on('timeout', () => req.destroy(new Error(`Request timed out: ${u.hostname}`)));
       if (body) req.write(typeof body === 'string' ? body : JSON.stringify(body));
       req.end();
     };
@@ -32,7 +36,9 @@ function fetchUrl(url, method = 'GET', headers = {}, body = null) {
 }
 
 async function getAccessToken() {
-  const creds = JSON.parse(fs.readFileSync(CREDS_PATH, 'utf8'));
+  const credentialsPath = process.env.GSC_SERVICE_ACCOUNT_FILE;
+  if (!credentialsPath) throw new Error('GSC_SERVICE_ACCOUNT_FILE is required');
+  const creds = JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
   const claim = Buffer.from(JSON.stringify({
@@ -48,7 +54,10 @@ async function getAccessToken() {
   const sig = sign.sign(creds.private_key).toString('base64url');
   const form = `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${unsigned}.${sig}`;
   const res = await fetchUrl(creds.token_uri, 'POST', { 'Content-Type': 'application/x-www-form-urlencoded' }, form);
-  return JSON.parse(res.raw).access_token;
+  if (res.status !== 200) throw new Error(`Google OAuth request failed with HTTP ${res.status}`);
+  const token = JSON.parse(res.raw).access_token;
+  if (!token) throw new Error('Google OAuth response did not include an access token');
+  return token;
 }
 
 async function getGoogleTrends(geo) {
@@ -68,10 +77,11 @@ async function getSuggest(q, gl = 'us') {
   const r = await fetchUrl(
     `https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=${gl}&q=${encodeURIComponent(q)}`
   );
+  if (r.status !== 200) throw new Error(`Autocomplete request failed with HTTP ${r.status}`);
   try {
     return (JSON.parse(r.raw)[1] || []).slice(0, 5);
-  } catch {
-    return [];
+  } catch (error) {
+    throw new Error(`Autocomplete response was invalid for ${q}: ${error.message}`);
   }
 }
 
@@ -84,19 +94,28 @@ async function getGscRows(token, siteUrl, dimensions = ['query'], days = 28, row
     { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     { startDate: start, endDate: end, dimensions, rowLimit }
   );
+  if (r.status !== 200) throw new Error(`Search Console request failed with HTTP ${r.status} for ${siteUrl}`);
   return JSON.parse(r.raw).rows || [];
 }
 
 async function main() {
   const token = await getAccessToken();
+  const optionalTrends = (geo) => getGoogleTrends(geo).catch((error) => {
+    console.warn(`Google Trends ${geo} unavailable: ${error.message}`);
+    return [];
+  });
   const [trendsUs, trendsIn, tvlQueries, tvlPages, nexiloQueries] = await Promise.all([
-    getGoogleTrends('US').catch(() => []),
-    getGoogleTrends('IN').catch(() => []),
-    getGscRows(token, 'sc-domain:toolvaluelab.com', ['query'], 28, 30).catch(() => []),
-    getGscRows(token, 'sc-domain:toolvaluelab.com', ['page'], 28, 50).catch(() => []),
-    getGscRows(token, 'https://nexilolabs.com/', ['query'], 28, 25).catch(() => []),
+    optionalTrends('US'),
+    optionalTrends('IN'),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['query'], 28, 500),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['page'], 28, 500),
+    getGscRows(token, 'https://nexilolabs.com/', ['query'], 28, 500),
   ]);
-  const imagesPages = tvlPages.filter((r) => r.keys[0]?.includes('images.toolvaluelab.com'));
+  const byImpressions = (rows) => rows.sort((a, b) => b.impressions - a.impressions);
+  const topTvlQueries = byImpressions(tvlQueries).slice(0, 15);
+  const topNexiloQueries = byImpressions(nexiloQueries).slice(0, 10);
+  const imagesPages = byImpressions(tvlPages.filter((r) => r.keys[0]?.includes('images.toolvaluelab.com')));
+  const metrics = (row) => `clicks=${row.clicks} imp=${row.impressions} ctr=${(row.ctr * 100).toFixed(1)}% pos=${row.position.toFixed(1)}`;
 
   const techPattern = /\b(ai|openai|claude|gemini|chatgpt|google|microsoft|apple|nvidia|saas|software|app|code|coding|github|vercel|stripe|pdf|image|pan|ssc|upsc|exam|tech|cloud)\b/i;
   const usTech = trendsUs.filter((x) => techPattern.test(x.title));
@@ -114,7 +133,11 @@ async function main() {
   ];
   const suggests = [];
   for (const s of seeds) {
-    suggests.push({ ...s, results: await getSuggest(s.q, s.gl) });
+    const results = await getSuggest(s.q, s.gl).catch((error) => {
+      console.warn(`Autocomplete unavailable for ${s.q}: ${error.message}`);
+      return null;
+    });
+    suggests.push({ ...s, results });
   }
 
   const lines = [
@@ -129,18 +152,19 @@ async function main() {
     `- Top 10 IN Trends: ${trendsIn.slice(0, 10).map((x) => `${x.title} (${x.traffic})`).join(', ') || 'Unavailable'}`,
     '',
     '## 3. GSC 28d Top Queries (ToolValueLab + Images)',
-    ...tvlQueries.slice(0, 15).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`),
+    ...topTvlQueries.map((r) => `- ${metrics(r)} | ${r.keys[0]}`),
     '',
     '## 4. GSC 28d Top Pages (images.toolvaluelab.com)',
-    ...(imagesPages.length ? imagesPages.map((r) => `- clicks=${r.clicks} imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No page rows yet']),
+    ...(imagesPages.length ? imagesPages.map((r) => `- ${metrics(r)} | ${r.keys[0]}`) : ['- No page rows yet']),
     '',
     '## 5. GSC 28d Top Queries (NexiloLabs)',
-    ...(nexiloQueries.length ? nexiloQueries.slice(0, 10).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No query rows yet']),
+    ...(topNexiloQueries.length ? topNexiloQueries.map((r) => `- ${metrics(r)} | ${r.keys[0]}`) : ['- No query rows yet']),
     '',
     '## 6. Google Autocomplete Long-Tail Checks',
-    ...suggests.map((s) => `- [${s.gl.toUpperCase()} "${s.q}"]: ${s.results.join(' | ') || 'none'}`),
+    ...suggests.map((s) => `- [${s.gl.toUpperCase()} "${s.q}"]: ${s.results?.join(' | ') || (s.results ? 'none' : 'Unavailable')}`),
   ];
 
+  fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
   fs.writeFileSync(REPORT_PATH, lines.join('\n') + '\n', 'utf8');
   console.log(`Saved daily keyword & trend report -> ${REPORT_PATH}`);
   console.log(`US Trends: ${trendsUs.length} (tech: ${usTech.length}) | IN Trends: ${trendsIn.length} (tech: ${inTech.length}) | TVL GSC rows: ${tvlQueries.length} | Images pages: ${imagesPages.length}`);

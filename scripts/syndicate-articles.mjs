@@ -211,7 +211,7 @@ export async function runSyndication({
   const postedCounts = { toolvaluelab: 0, nexilolabs: 0 };
 
   for (const item of candidates) {
-    writeShareKit(rootDir, item);
+    if (!dryRun) writeShareKit(rootDir, item);
     if (state.devto[item.canonicalUrl]) continue;
     if (postedCounts[item.site] >= maxPerSite) continue;
 
