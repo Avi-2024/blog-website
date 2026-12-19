@@ -1,11 +1,9 @@
 import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
+import { wordpressAuthHeader } from './wordpress-auth.mjs';
 
 const WP_HOST = 'nexilolabs.com';
-const WP_USER = 'wpusername9227';
-const WP_APP_PASS = 'H3Cp 8FvZ PSDX o78G JIlj V34h';
-const AUTH_HEADER = 'Basic ' + Buffer.from(`${WP_USER}:${WP_APP_PASS}`).toString('base64');
 
 export async function publishArticleToWordPress(jsonFilePath, status = 'publish') {
   const fullPath = path.resolve(jsonFilePath);
@@ -35,9 +33,10 @@ export async function publishArticleToWordPress(jsonFilePath, status = 'publish'
       hostname: WP_HOST,
       path: '/wp-json/wp/v2/posts',
       method: 'POST',
+      timeout: 15000,
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': AUTH_HEADER,
+        'Authorization': wordpressAuthHeader(),
         'User-Agent': 'Antigravity-Publisher/1.0',
         'Content-Length': Buffer.byteLength(payload)
       }
@@ -59,6 +58,7 @@ export async function publishArticleToWordPress(jsonFilePath, status = 'publish'
     });
 
     req.on('error', reject);
+    req.on('timeout', () => req.destroy(new Error('WordPress request timed out')));
     req.write(payload);
     req.end();
   });

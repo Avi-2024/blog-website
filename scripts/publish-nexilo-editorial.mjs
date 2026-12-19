@@ -1,13 +1,10 @@
 import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { wordpressAuthHeader } from './wordpress-auth.mjs';
 
 const WP_HOST = 'nexilolabs.com';
-const WP_USER = 'wpusername9227';
-const WP_APP_PASS = 'H3Cp 8FvZ PSDX o78G JIlj V34h';
-const AUTH_HEADER = 'Basic ' + Buffer.from(`${WP_USER}:${WP_APP_PASS}`).toString('base64');
 
 const categoryMap = {
   'ai-tools': 24,
@@ -16,69 +13,11 @@ const categoryMap = {
   'smartphones-apps': 27
 };
 
-function base64Url(obj) {
-  return Buffer.from(JSON.stringify(obj)).toString('base64url');
-}
-
-async function getGoogleToken() {
-  const keyPath = 'C:/Users/abis3/Downloads/gen-lang-client-0133457856-7352fb77f4c9.json';
-  if (!fs.existsSync(keyPath)) return null;
-  const key = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
-
-  const now = Math.floor(Date.now() / 1000);
-  const header = { alg: 'RS256', typ: 'JWT' };
-  const payload = {
-    iss: key.client_email,
-    scope: 'https://www.googleapis.com/auth/indexing',
-    aud: 'https://oauth2.googleapis.com/token',
-    exp: now + 3600,
-    iat: now
-  };
-
-  const toSign = base64Url(header) + '.' + base64Url(payload);
-  const sign = crypto.createSign('RSA-SHA256');
-  sign.update(toSign);
-  const signature = sign.sign(key.private_key, 'base64url');
-  const jwt = toSign + '.' + signature;
-
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: jwt
-    })
-  });
-
-  const data = await res.json();
-  return data.access_token;
-}
-
-export async function pingGoogleIndexing(url) {
-  try {
-    const token = await getGoogleToken();
-    if (!token) return { status: 0, ok: false };
-    const res = await fetch('https://indexing.googleapis.com/v3/urlNotifications:publish', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + token
-      },
-      body: JSON.stringify({ url, type: 'URL_UPDATED' })
-    });
-    console.log(`[Google Indexing API] ${url} -> HTTP ${res.status}`);
-    return { status: res.status, ok: res.ok };
-  } catch (e) {
-    console.warn(`[Google Indexing API Warning] ${e.message}`);
-    return { status: 0, ok: false, error: e.message };
-  }
-}
-
 function wpRequest(method, reqPath, bodyObj = null) {
   return new Promise((resolve, reject) => {
     const payload = bodyObj ? JSON.stringify(bodyObj) : null;
     const headers = {
-      'Authorization': AUTH_HEADER,
+      'Authorization': wordpressAuthHeader(),
       'User-Agent': 'Nexilo-Publisher/1.0'
     };
     if (payload) {
@@ -90,6 +29,7 @@ function wpRequest(method, reqPath, bodyObj = null) {
       hostname: WP_HOST,
       path: reqPath,
       method,
+      timeout: 15000,
       headers
     }, res => {
       let body = '';
@@ -97,6 +37,7 @@ function wpRequest(method, reqPath, bodyObj = null) {
       res.on('end', () => resolve({ status: res.statusCode, body }));
     });
     req.on('error', reject);
+    req.on('timeout', () => req.destroy(new Error('WordPress request timed out')));
     if (payload) req.write(payload);
     req.end();
   });
@@ -118,29 +59,19 @@ export async function flushRankMathSitemapCache() {
 }
 
 async function findExistingWpPost(slug) {
-  try {
-    const res = await wpRequest('GET', `/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}&status=any`);
-    const posts = JSON.parse(res.body);
-    if (Array.isArray(posts) && posts.length > 0) {
-      return posts[0].id;
-    }
-  } catch {
-    // ignore
-  }
-  return null;
+  const res = await wpRequest('GET', `/wp-json/wp/v2/posts?slug=${encodeURIComponent(slug)}&status=any`);
+  if (res.status !== 200) throw new Error(`WordPress post lookup failed: HTTP ${res.status}`);
+  const posts = JSON.parse(res.body);
+  if (!Array.isArray(posts)) throw new Error('WordPress post lookup returned invalid data');
+  return posts[0]?.id ?? null;
 }
 
 async function findExistingWpMedia(slugBase) {
-  try {
-    const res = await wpRequest('GET', `/wp-json/wp/v2/media?slug=${encodeURIComponent(slugBase)}&per_page=5`);
-    const items = JSON.parse(res.body);
-    if (Array.isArray(items) && items.length > 0) {
-      return items[0].id;
-    }
-  } catch {
-    // ignore
-  }
-  return null;
+  const res = await wpRequest('GET', `/wp-json/wp/v2/media?slug=${encodeURIComponent(slugBase)}&per_page=5`);
+  if (res.status !== 200) throw new Error(`WordPress media lookup failed: HTTP ${res.status}`);
+  const items = JSON.parse(res.body);
+  if (!Array.isArray(items)) throw new Error('WordPress media lookup returned invalid data');
+  return items[0]?.id ?? null;
 }
 
 function wpUploadBinary(filename, mimeType, buffer) {
@@ -149,8 +80,9 @@ function wpUploadBinary(filename, mimeType, buffer) {
       hostname: WP_HOST,
       path: '/wp-json/wp/v2/media',
       method: 'POST',
+      timeout: 15000,
       headers: {
-        'Authorization': AUTH_HEADER,
+        'Authorization': wordpressAuthHeader(),
         'User-Agent': 'Nexilo-Publisher/1.0',
         'Content-Type': mimeType,
         'Content-Disposition': `attachment; filename="${filename}"`,
@@ -162,6 +94,7 @@ function wpUploadBinary(filename, mimeType, buffer) {
       res.on('end', () => resolve({ status: res.statusCode, body }));
     });
     req.on('error', reject);
+    req.on('timeout', () => req.destroy(new Error('WordPress request timed out')));
     req.write(buffer);
     req.end();
   });
@@ -271,7 +204,6 @@ export async function publishNexiloArticle(jsonFilePath) {
       await setRankMathFocusKeyword(json.id, data.focusKeyword);
     }
     await flushRankMathSitemapCache();
-    await pingGoogleIndexing(json.link);
     return { success: true, id: json.id, link: json.link, status: json.status, featuredMediaId };
   }
   throw new Error(`WP API Error ${res.status}: ${json.message || res.body}`);

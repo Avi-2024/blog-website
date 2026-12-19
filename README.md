@@ -124,4 +124,19 @@ npm ci
 node --env-file=.env.production.local --conditions=react-server --import tsx scripts/publish-zoho-analytics-2026.ts
 ```
 
-Keep `.env.production.local` private and untracked. It must contain `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL=https://toolvaluelab.com`. Never paste the database password into GitHub, CLI arguments, logs or chat. The command validates the slug and featured image, checks for an existing post, uses the CMS's existing `createPost` / `editPost` functions, and refuses to overwrite an existing draft or post. It requires an existing, enabled CMS author. No build-time publisher hook, unauthenticated public import endpoint or automatic database writes are added. After the command reports `published`, inspect the canonical URL, the featured image and `/sitemap.xml`.
+Keep `.env.production.local` private and untracked. It must contain `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL=https://toolvaluelab.com`. Never paste the database password into GitHub, CLI arguments, logs or chat. The command validates the slug and featured image, checks for an existing post, uses the CMS's existing `createPost` / `editPost` functions, and refuses to overwrite an existing draft or post. It requires an existing, enabled CMS author. The production build invokes the editorial publisher only when `DATABASE_URL` is configured. No unauthenticated public import endpoint is added. After the command reports `published`, inspect the canonical URL, the featured image and `/sitemap.xml`.
+
+
+## NexiloLabs publisher credentials and discovery
+
+The scheduled NexiloLabs publisher needs `NEXILO_WP_USER` and
+`NEXILO_WP_APP_PASSWORD` as private environment variables. Use a dedicated
+WordPress application password, configure both values in the scheduler's secret
+store, and never add them to Git or command arguments. A missing value stops
+publication with an explicit error.
+
+Ordinary articles are discovered through internal links and the public sitemap.
+Google's Indexing API is limited to eligible job postings and livestream pages;
+the publisher does not submit blog articles to it. Submit the sitemap in Search
+Console and use URL Inspection for individual URLs when needed. IndexNow remains
+available for participating search engines after a page returns HTTP 200.
