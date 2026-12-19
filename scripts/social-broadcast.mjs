@@ -24,6 +24,13 @@ function ipv4Request(urlStr, options = {}) {
   return new Promise((resolve, reject) => {
     const attempt = (n) => {
       const u = new URL(urlStr);
+      let settled = false;
+      const done = (fn, val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        fn(val);
+      };
       const req = https.request(
         {
           hostname: u.hostname,
@@ -35,11 +42,15 @@ function ipv4Request(urlStr, options = {}) {
         (res) => {
           let data = '';
           res.on('data', (c) => (data += c));
-          res.on('end', () => resolve({ status: res.statusCode, body: data }));
+          res.on('end', () => done(resolve, { status: res.statusCode, body: data }));
         }
       );
+      const timer = setTimeout(() => req.destroy(new Error(`Request timeout: ${u.hostname}`)), 10000);
       req.on('error', (err) => {
-        if (n < 3) setTimeout(() => attempt(n + 1), 800 * n);
+        clearTimeout(timer);
+        if (settled) return;
+        settled = true;
+        if (n < 2) setTimeout(() => attempt(n + 1), 600 * n);
         else reject(err);
       });
       if (options.body) req.write(options.body);
@@ -190,11 +201,13 @@ export async function runSocialBroadcast({
 
   for (const channel of ['telegram', 'bluesky', 'mastodon']) {
     const counts = { toolvaluelab: 0, nexilolabs: 0 };
+    const attempts = { toolvaluelab: 0, nexilolabs: 0 };
     for (const item of posts) {
-      if (state[channel][item.url] || counts[item.site] >= maxPerSite) continue;
+      if (state[channel][item.url] || counts[item.site] >= maxPerSite || attempts[item.site] >= 2) continue;
       if (channel === 'telegram' && (!tgToken || !tgChat)) break;
       if (channel === 'bluesky' && (!bskyHandle || !bskyPass)) break;
       if (channel === 'mastodon' && !mastoToken) break;
+      attempts[item.site]++;
 
       if (dryRun) {
         console.log(`[Social DRY-RUN] Would post ${item.url} -> ${channel}`);
@@ -216,6 +229,7 @@ export async function runSocialBroadcast({
         }
       } catch (e) {
         console.warn(`[Social ${channel} Error]`, e.message);
+        if (channel === 'telegram') break;
       }
     }
   }
