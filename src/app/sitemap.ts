@@ -9,7 +9,7 @@ function modifiedDate(item: { modified: string; modified_gmt?: string }) {
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const [posts,pages,cats]=await Promise.all([getAllPosts(),getPages(),getCategories()]);
  const indexablePosts=posts.filter(p=>isIndexable(p,`${SITE_URL}${new URL(p.link).pathname}`));
- const staticPages=['/contact/','/privacy-policy/','/terms-conditions/','/disclaimer/'];
+ const staticPages=['/image-compression-benchmark/','/contact/','/privacy-policy/','/terms-conditions/','/disclaimer/'];
  const cmsPageUrls=pages.filter(p=>isIndexable(p,`${SITE_URL}${new URL(p.link).pathname}`)).map(p=>`${SITE_URL}${new URL(p.link).pathname}`);
  return [
   {url:`${SITE_URL}/`,changeFrequency:'daily',priority:1},
