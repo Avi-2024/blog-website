@@ -179,18 +179,44 @@ export const guides: Partial<Record<string, Guide>> = {
     "related": [
       "cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026",
       "nextjs-static-export-vs-isr-vercel-bandwidth-2026"
-    ]
+    ],
+    "question": "When should you compress an image in the browser?",
+    "answer": "Compress locally when you need a smaller file before upload. For example, shrinking a 4 MB photo to 500 KB cuts the initial transfer by 87.5%. Consider a hosted image service when you also need multiple sizes for different screens."
   },
   "nextjs-static-export-vs-isr-vercel-bandwidth-2026": {
     "related": [
       "vercel-vs-render-nextjs-hosting-2026",
       "cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026"
+    ],
+    "question": "When is a static export enough for a Next.js site?",
+    "answer": "Choose a static export if a new build can handle each content update. Choose incremental static regeneration (ISR) when published pages need to refresh between builds. Estimate rebuild frequency and traffic before predicting savings.",
+    "sources": [
+      {
+        "url": "https://nextjs.org/docs/app/guides/static-exports",
+        "label": "Next.js static exports"
+      },
+      {
+        "url": "https://nextjs.org/docs/app/guides/incremental-static-regeneration",
+        "label": "Next.js ISR guide"
+      }
     ]
   },
   "cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026": {
     "related": [
       "nextjs-static-export-vs-isr-vercel-bandwidth-2026",
       "browser-client-side-image-compression-vs-cloudinary-2026"
+    ],
+    "question": "How much data will visitors download from object storage?",
+    "answer": "Multiply the average file size by the number of downloads that reach storage. For example, 50,000 downloads of a 2 MB file total 100 GB in decimal units. Check caching, request charges and destination-specific transfer rates separately.",
+    "sources": [
+      {
+        "url": "https://developers.cloudflare.com/r2/pricing/",
+        "label": "Cloudflare R2 pricing"
+      },
+      {
+        "url": "https://aws.amazon.com/s3/pricing/",
+        "label": "Amazon S3 pricing"
+      }
     ]
   },
   "cursor-rules-vs-windsurf-rules-monorepo-guide-2026": {
@@ -237,92 +263,134 @@ export const guides: Partial<Record<string, Guide>> = {
     "related": [
       "microsoft-365-copilot-usage-metrics-october-2026",
       "clickup-vs-monday-vs-asana-small-teams-2026"
-    ]
+    ],
+    "question": "How do you measure whether an AI workspace pays for itself?",
+    "answer": "Time the same recurring task in Notion AI and Microsoft Copilot, including corrections. Saving 15 minutes on each of 12 monthly reports returns three hours. Compare the value of that time with the extra subscription cost."
   },
   "supabase-vs-firebase-pricing-vector-comparison-2026": {
     "related": [
       "pgvector-vs-pinecone-vs-qdrant-rag-cost-2026",
       "clerk-vs-auth0-vs-better-auth-nextjs-pricing-2026"
-    ]
+    ],
+    "question": "How do you compare Supabase and Firebase for a growing app?",
+    "answer": "Model a typical session with actual reads, writes, storage and downloads. Then repeat at peak traffic. If the app uses vector search, add a representative query and record latency and cost separately."
   },
   "lovable-vs-bolt-new-vs-v0-ai-app-builders-2026": {
     "related": [
       "cursor-vs-github-copilot-2026",
       "vercel-vs-render-nextjs-hosting-2026"
-    ]
+    ],
+    "question": "How do you test an AI app builder before committing?",
+    "answer": "Give Lovable, Bolt.new and v0 the same small project, such as a booking form with validation. Then change a field and export the project. Compare how much manual work it takes to run and maintain each result."
   },
   "n8n-vs-make-vs-zapier-automation-costs-2026": {
     "related": [
       "zapier-vs-make-automation-costs-2026",
       "trigger-dev-vs-inngest-vs-bullmq-background-jobs-2026"
-    ]
+    ],
+    "question": "What should you count when comparing three automation platforms?",
+    "answer": "Map one workflow from trigger to completion. Record executions, steps, retries and any hosting work. Match those counts to each plan’s billing unit before comparing n8n, Make and Zapier."
   },
   "perplexity-pro-vs-chatgpt-plus-vs-claude-research-2026": {
     "related": [
       "deepseek-v3-r1-vs-chatgpt-business-2026",
       "best-ai-tools-for-small-businesses-2026"
-    ]
+    ],
+    "question": "How do you test an AI research assistant for accuracy?",
+    "answer": "Ask each assistant the same question with a cutoff date. Open the original sources and mark each claim supported, contradicted or unverified. Track how long you spend correcting the answer before choosing a subscription."
   },
   "deepseek-v3-r1-vs-chatgpt-business-2026": {
     "related": [
       "perplexity-pro-vs-chatgpt-plus-vs-claude-research-2026",
       "openai-gpt-6-cyber-access-business-impact-2026"
-    ]
+    ],
+    "question": "How should a business compare DeepSeek and ChatGPT?",
+    "answer": "Test both on a small set of anonymized tasks with known answers. Score accuracy, revision time and cost per accepted result. A cheaper response can cost more overall if staff need to rewrite it."
   },
   "cursor-vs-github-copilot-2026": {
     "related": [
       "cursor-rules-vs-windsurf-rules-monorepo-guide-2026",
       "openai-pierre-computer-acquisition-codex-2026",
       "playwright-vs-cypress-ci-parallel-testing-cost-2026"
-    ]
+    ],
+    "question": "What makes a useful Cursor versus GitHub Copilot trial?",
+    "answer": "Start from the same commit and ask each assistant to fix one reproducible bug. Run the same tests and compare review time, unrelated changes and follow-up edits. Repeat with a refactor to see whether the result holds."
   },
   "clickup-vs-monday-vs-asana-small-teams-2026": {
     "related": [
       "asana-vs-clickup-vs-trello-small-teams-2026",
       "notion-ai-vs-microsoft-copilot-productivity-roi-2026"
-    ]
+    ],
+    "question": "Which project tool makes reporting easier for a small team?",
+    "answer": "Build one weekly status report in ClickUp, monday.com and Asana. Include overdue work, owners and blockers. Have a teammate update a deadline and check whether the report stays accurate without manual copying."
   },
   "asana-vs-clickup-vs-trello-small-teams-2026": {
     "related": [
       "clickup-vs-monday-vs-asana-small-teams-2026",
       "n8n-vs-make-vs-zapier-automation-costs-2026"
-    ]
+    ],
+    "question": "How can a team tell if a simple task board is enough?",
+    "answer": "Try moving one client request from intake through review to delivery. If a board makes the owner and next action obvious, keep it simple. If handoffs stall, test dependencies and approval reminders in each tool."
   },
   "mailchimp-vs-brevo-vs-kit-small-business-email-marketing-2026": {
     "related": [
       "resend-vs-postmark-vs-aws-ses-saas-transactional-email-2026",
       "hubspot-vs-pipedrive-vs-zoho-crm-five-person-team-2026"
-    ]
+    ],
+    "question": "What numbers do you need to compare email marketing plans?",
+    "answer": "Start with active subscribers and monthly sends. A list of 2,000 people receiving four campaigns generates 8,000 sends before welcome sequences or reminders. Add those automated emails and check how each provider counts contacts."
   },
   "openai-pierre-computer-acquisition-codex-2026": {
     "related": [
       "cursor-vs-github-copilot-2026",
       "cursor-rules-vs-windsurf-rules-monorepo-guide-2026"
-    ]
+    ],
+    "question": "Should a team change its code review process after an acquisition announcement?",
+    "answer": "Keep the current review process until a released integration solves a specific problem. Try it on a small repository first and check whether reviewers can still follow comments, inspect changes and approve the right revision."
   },
   "openai-gpt-6-cyber-access-business-impact-2026": {
     "related": [
       "small-business-cybersecurity-checklist-2026",
       "deepseek-v3-r1-vs-chatgpt-business-2026"
+    ],
+    "question": "How can a business check eligibility for GPT-6 Cyber?",
+    "answer": "Read the access conditions in OpenAI’s announcement, then ask your workspace administrator to confirm availability for your organization. Record the approved scope and data handling rules before planning a pilot.",
+    "sources": [
+      {
+        "url": "https://openai.com/index/introducing-gpt-6-cyber/",
+        "label": "OpenAI access announcement"
+      }
     ]
   },
   "small-business-cybersecurity-checklist-2026": {
     "related": [
       "clerk-vs-auth0-vs-better-auth-nextjs-pricing-2026",
       "openai-gpt-6-cyber-access-business-impact-2026"
+    ],
+    "question": "Where should a small business start its security checklist?",
+    "answer": "List the accounts and systems needed to keep serving customers. Assign an owner to each, review administrator access and schedule a test restore of an important backup. Record the result and who will fix any gaps.",
+    "sources": [
+      {
+        "url": "https://www.nist.gov/publications/nist-cybersecurity-framework-20-small-business-quick-start-guide",
+        "label": "NIST small business guide"
+      }
     ]
   },
   "zapier-vs-make-automation-costs-2026": {
     "related": [
       "n8n-vs-make-vs-zapier-automation-costs-2026",
       "asana-vs-clickup-vs-trello-small-teams-2026"
-    ]
+    ],
+    "question": "How do retries affect a Zapier versus Make cost estimate?",
+    "answer": "For 1,000 orders with three actions each, the baseline is 3,000 actions. If 50 orders repeat two actions, add 100 more. Check which of those 3,100 actions each provider bills under your plan."
   },
   "vercel-vs-render-nextjs-hosting-2026": {
     "related": [
       "nextjs-static-export-vs-isr-vercel-bandwidth-2026",
       "supabase-vs-firebase-pricing-vector-comparison-2026"
-    ]
+    ],
+    "question": "What should you test before choosing Vercel or Render?",
+    "answer": "Deploy the same Next.js commit to both services. Compare a cached page, a dynamic route and a fresh deployment in the same region. Include background jobs, bandwidth and idle costs in your monthly estimate."
   },
   "microsoft-365-copilot-usage-metrics-october-2026": {
     "related": [
@@ -342,7 +410,9 @@ export const guides: Partial<Record<string, Guide>> = {
     "related": [
       "mailchimp-vs-brevo-vs-kit-small-business-email-marketing-2026",
       "zoho-analytics-2026-ai-agents-update"
-    ]
+    ],
+    "question": "What does a five-person CRM really cost?",
+    "answer": "Add five paid seats, required add-ons and onboarding. For example, a $20 monthly seat plus a one-time $300 setup fee totals $1,500 for five people in year one before taxes and extras. Check which roles actually need paid seats."
   },
   "zoho-analytics-2026-ai-agents-update": {
     "related": [
@@ -362,6 +432,8 @@ export const guides: Partial<Record<string, Guide>> = {
     "related": [
       "perplexity-pro-vs-chatgpt-plus-vs-claude-research-2026",
       "notion-ai-vs-microsoft-copilot-productivity-roi-2026"
-    ]
+    ],
+    "question": "Which AI tool should a small business try first?",
+    "answer": "Pick one frequent task with a clear success measure, such as drafting replies to common customer questions. Test ten anonymized examples, count how many need corrections and compare total review time with your current process."
   }
 };
