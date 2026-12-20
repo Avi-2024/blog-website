@@ -1,31 +1,69 @@
 import Link from 'next/link';
-import {ArticleCard} from './ArticleCard';
-import {Sidebar} from './Sidebar';
+import Image from 'next/image';
 import {Pagination} from './Pagination';
-import {getAllPosts} from '@/lib/content';
-import {NAV_ITEMS} from '@/lib/site';
+import {categoriesOf,cover,getAllPosts,postPath,type WPPost} from '@/lib/content';
+import {publishedDate,stripHtml} from '@/lib/editorial';
+import css from './HomeFeed.module.css';
+
+function Story({post,kind}:{post:WPPost;kind:'lead'|'brief'|'tile'}){
+  const title=stripHtml(post.title.rendered);
+  const image=cover(post);
+  const href=postPath(post);
+  const category=categoriesOf(post)[0];
+  const sizes=kind==='lead'?'(max-width: 960px) 96vw, (max-width: 1348px) 53vw, 700px':kind==='brief'?'(max-width: 650px) 31vw, 210px':'(max-width: 650px) 96vw, (max-width: 960px) 47vw, 410px';
+  return <article className={css[kind]} style={kind==='brief'&&!image?{display:'block'}:undefined}>
+    {image&&<Link className={css.picture} href={href} tabIndex={-1} aria-hidden="true">
+      <Image src={image.url} alt={image.alt} width={1280} height={720} sizes={sizes} preload={kind==='lead'}/>
+    </Link>}
+    <div>
+      <div className={css.meta}>
+        {category&&<Link href={'/category/'+category.slug+'/'}>{stripHtml(category.name)}</Link>}
+        <time dateTime={post.date_gmt+'Z'}>{publishedDate(post.date)}</time>
+      </div>
+      <h2><Link href={href}>{title}</Link></h2>
+      {kind==='lead'&&post.excerpt.rendered&&<p>{stripHtml(post.excerpt.rendered)}</p>}
+    </div>
+  </article>;
+}
+
+function Research(){
+  const samples=[{label:'JPEG',bytes:3745,color:'#a7baff'},{label:'WebP',bytes:1250,color:'#69e2fb'},{label:'AVIF',bytes:556,color:'#ffdb76'}];
+  return <Link className={css.study} href="/image-compression-benchmark/">
+    <span className={css.kicker}>Lab results · 300 tests</span>
+    <h2>JPEG vs WebP vs AVIF</h2>
+    <p>Median file size for 25 synthetic bar charts at quality 80</p>
+    {samples.map(s=><div className={css.row} key={s.label}>
+      <span>{s.label}</span><i aria-hidden="true" style={{width:100*s.bytes/3745+'%',background:s.color}}/><b>{s.bytes.toLocaleString('en-US')} B</b>
+    </div>)}
+    <span className={css.action}>See all four image types and download data →</span>
+  </Link>;
+}
 
 export async function LatestFeed({title='Latest ToolValueLab articles'}:{title?:string}){
   const posts=await getAllPosts();
-  return <div className="container content-layout">
-    <div>
-      <section className="home-hero" aria-labelledby="home-title">
-        <p className="home-hero-eyebrow">AI TOOLS · SAAS · BUSINESS SOFTWARE</p>
-        <h1 id="home-title">{title==='Latest ToolValueLab articles'?'Find tools worth your time and money.':title}</h1>
-        <p>Compare AI tools and business software by the tasks you need to complete, the features included in each plan and the total cost for your team.</p>
-        <nav className="home-topic-links" aria-label="Browse topics">{NAV_ITEMS.slice(1).map(item=><Link href={item.href} key={item.href}>{item.label}</Link>)}<Link href="/stories/">Web Stories</Link><a href="https://images.toolvaluelab.com/">Free image tools</a></nav>
-      </section>
-      <aside aria-label="Featured research" style={{background:'linear-gradient(115deg,#101e50,#42338e)',padding:'clamp(20px,4vw,36px)',borderRadius:14,color:'#fff',margin:'24px 0'}}>
-        <strong style={{color:'#8ceafe',letterSpacing:1,fontSize:13}}>RESEARCH · 300 ENCODING TESTS</strong>
-        <h2 style={{fontSize:'clamp(23px,3vw,32px)',lineHeight:1.2,margin:'12px 0',color:'white'}}><Link style={{color:'inherit'}} href="/image-compression-benchmark/">JPEG vs WebP vs AVIF on 100 synthetic images</Link></h2>
-        <p style={{color:'#eef1ff'}}>See which format made the smallest charts, gradients, grids and textures.</p>
-        <Link style={{color:'#ffdb76',display:'inline-block',marginTop:14,fontWeight:700}} href="/image-compression-benchmark/">Read the study and download the data →</Link>
-      </aside>
-      <h2 className="home-section-heading">Latest guides and comparisons</h2>
-      {posts.length===0&&<p className="cms-empty-public">Our first in-depth guides are being prepared. Explore the topics above, and check back for new articles.</p>}
-      {posts.slice(0,8).map((p,i)=><ArticleCard key={p.id} post={p} priority={i===0}/>)}
-      <Pagination current={1} hasNext={posts.length>8} total={Math.ceil(posts.length/8)}/>
+  return <div className={'container '+css.home}>
+    <div className={css.intro}>
+      <h1>{title==='Latest ToolValueLab articles'?'Software reviews and comparisons':title}</h1>
+      <form className={css.search} role="search" aria-label="Find a guide" action="/search/">
+        <input aria-label="Search guides" name="s" type="search" placeholder="Search tools and reviews" maxLength={100} required/>
+        <button type="submit" aria-label="Search guides"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+      </form>
     </div>
-    <Sidebar/>
+    <div className={css.front} style={!posts.length?{display:'block'}:undefined}>
+      {posts[0]&&<Story post={posts[0]} kind="lead"/>}
+      <div className={css.rail}>
+        {posts.slice(1,3).map(post=><Story key={post.id} post={post} kind="brief"/>)}
+        <Research/>
+      </div>
+    </div>
+    <div className={css.sectionTitle}><h2>More guides</h2><Link href="/stories/">Browse Web Stories →</Link></div>
+    <div className={css.grid}>
+      {posts.slice(3,8).map(post=><Story key={post.id} post={post} kind="tile"/>)}
+      <aside className={css.tools} aria-label="Free image tools">
+        <h2>Free image tools</h2>
+        {[['Compress to a KB limit','compress-image/'],['Resize a photo','resize-image/'],['Prepare a signature','signature-resizer/'],['Remove location data','remove-exif/'],['All image tools','']].map(([label,path])=><a key={label} href={'https://images.toolvaluelab.com/'+path}>{label}<span aria-hidden="true">→</span></a>)}
+      </aside>
+    </div>
+    <Pagination current={1} hasNext={posts.length>8} total={Math.ceil(posts.length/8)}/>
   </div>;
 }
