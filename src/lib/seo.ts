@@ -16,7 +16,18 @@ function common(seo:WPSEO|undefined,title:string,url:string,description?:string)
  openGraph:{title:stripHtml(seo?.ogTitle||seo?.title||title),description:seo?.ogDescription||seo?.description||description,url:seo?.canonical||url,siteName:SITE_NAME,images:seo?.ogImage?[{url:seo.ogImage}]:[]},
  twitter:{card:'summary_large_image',title:stripHtml(seo?.twitterTitle||seo?.ogTitle||seo?.title||title),description:seo?.twitterDescription||seo?.description||description,images:seo?.twitterImage?[seo.twitterImage]:seo?.ogImage?[seo.ogImage]:[]}};
 }
-export function postMetadata(post:WPPost):Metadata{const base=common(post.nexilo_seo,post.title.rendered,SITE_URL+postPath(post),stripHtml(post.excerpt.rendered));const image=post.nexilo_seo?.ogImage||cover(post)?.url;return {...base,openGraph:{...base.openGraph,type:'article',publishedTime:post.date_gmt+'Z',modifiedTime:post.modified_gmt+'Z',authors:[authorOf(post).name],images:image?[{url:image}]:[]}};}
+export function postMetadata(post: WPPost): Metadata {
+ const base = common(post.nexilo_seo, post.title.rendered, SITE_URL + postPath(post), stripHtml(post.excerpt.rendered));
+ const art = cover(post);
+ const branded = art?.url.startsWith('/covers/');
+ const image = branded ? art?.url : post.nexilo_seo?.ogImage || art?.url;
+ const images = image ? [{url: image, ...(branded ? {width: 1280, height: 720, alt: art?.alt} : {})}] : [];
+ return {
+   ...base,
+   openGraph: {...base.openGraph, type:'article', publishedTime:post.date_gmt+'Z', modifiedTime:post.modified_gmt+'Z', authors:[authorOf(post).name], images},
+   twitter: branded ? {...base.twitter, card:'summary_large_image', images} : base.twitter,
+ };
+}
 export function pageMetadata(page:WPPage):Metadata{return common(page.nexilo_seo,page.title.rendered,SITE_URL+new URL(page.link).pathname);}
 const homeTitle = 'ToolValueLab | AI Tools, SaaS Reviews & Business Software';
 export const homeMetadata:Metadata={title:{absolute:homeTitle},description:SITE_DESCRIPTION,alternates:{canonical:SITE_URL+'/'},openGraph:{title:homeTitle,description:SITE_DESCRIPTION,url:SITE_URL+'/',type:'website'}};

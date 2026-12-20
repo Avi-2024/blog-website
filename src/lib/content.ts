@@ -11,4 +11,45 @@ async function taxonomy(kind:'category'|'tag'):Promise<WPCategory[]>{const ts=(a
 export async function getCategories(){return taxonomy('category');}export async function getTags(){return taxonomy('tag');}export async function getCategory(s:string){return(await getCategories()).find(t=>normalizedSegment(t.slug)===normalizedSegment(s));}export async function getUser(s:string){return(await getUsers()).find(t=>normalizedSegment(t.slug)===normalizedSegment(s));}
 export async function assertPublic(id:number){return(await query("SELECT id FROM cms_posts WHERE id=$1 AND status='published'",[id])).rows.length>0;}
 export async function resolveRedirect(s:string){const p=(await query<{slug:string}>("SELECT p.published_document->>'slug' AS slug FROM cms_redirects r JOIN cms_posts p ON p.id=r.post_id WHERE r.slug=$1 AND p.status='published'",[normalizedSegment(s)])).rows[0];return p?`/${p.slug}/`:null;}
-export function cover(p:WPPost){const m=p._embedded?.media?.[0];return m?{url:m.source_url,alt:m.alt_text||p.title.rendered}:null;}export function authorOf(p:WPPost){return p._embedded?.author?.[0]||{id:p.author,name:'ToolValueLab',slug:'toolvaluelab',link:'/author/toolvaluelab/'};}export function categoriesOf(p:WPPost){return p._embedded?.terms?.[0]||[];}export function postPath(p:WPPost){return new URL(p.link).pathname;}
+const editorialCovers = new Map<string, string>([
+  ['trigger-dev-vs-inngest-vs-bullmq-background-jobs-2026', 'Trigger.dev vs Inngest vs BullMQ — AI agents, Background jobs'],
+  ['playwright-vs-cypress-ci-parallel-testing-cost-2026', 'Playwright vs Cypress — CI sharding, Runner costs'],
+  ['stripe-vs-paddle-vs-lemon-squeezy-saas-merchant-fees-2026', 'Stripe vs Paddle vs Lemon Squeezy — SaaS fees, Global tax'],
+  ['upstash-redis-vs-valkey-serverless-rate-limiting-cost-2026', 'Upstash Redis vs Valkey — Rate limiting, Edge costs'],
+  ['sentry-vs-axiom-vs-better-stack-nextjs-logging-cost-2026', 'Sentry vs Axiom vs Better Stack — SaaS logs, Observability costs'],
+  ['clerk-vs-auth0-vs-better-auth-nextjs-pricing-2026', 'Clerk vs Auth0 vs Better Auth — Next.js pricing, 50K users'],
+  ['resend-vs-postmark-vs-aws-ses-saas-transactional-email-2026', 'Resend vs Postmark vs Amazon SES — 100K emails, Delivery costs'],
+  ['posthog-vs-plausible-vs-umami-privacy-analytics-2026', 'PostHog vs Plausible vs Umami — Privacy, Analytics pricing'],
+  ['browser-client-side-image-compression-vs-cloudinary-2026', 'Image Compression Browser vs Cloudinary — Speed, Uploads, Privacy'],
+  ['nextjs-static-export-vs-isr-vercel-bandwidth-2026', 'Next.js Hosting Static vs ISR — Vercel, Bandwidth'],
+  ['cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026', 'Cloudflare R2 vs Amazon S3 — Data transfer, Egress costs'],
+  ['cursor-rules-vs-windsurf-rules-monorepo-guide-2026', 'Cursor Rules vs Windsurf Rules — Monorepo setup guide'],
+  ['pgvector-vs-pinecone-vs-qdrant-rag-cost-2026', 'pgvector vs Pinecone vs Qdrant — Vector search, RAG costs'],
+  ['notion-ai-vs-microsoft-copilot-productivity-roi-2026', 'Notion AI vs Microsoft Copilot — Productivity, ROI'],
+  ['supabase-vs-firebase-pricing-vector-comparison-2026', 'Supabase vs Firebase — Database pricing, Vectors'],
+  ['lovable-vs-bolt-new-vs-v0-ai-app-builders-2026', 'Lovable vs Bolt.new vs v0 — AI app builders compared'],
+  ['n8n-vs-make-vs-zapier-automation-costs-2026', 'n8n vs Make vs Zapier — Workflow automation costs'],
+  ['perplexity-pro-vs-chatgpt-plus-vs-claude-research-2026', 'Perplexity Pro vs ChatGPT Plus — Claude, AI research tools'],
+  ['deepseek-v3-r1-vs-chatgpt-business-2026', 'DeepSeek vs ChatGPT Business AI — V3, R1, Team workflows'],
+  ['cursor-vs-github-copilot-2026', 'Cursor vs GitHub Copilot — AI coding assistants'],
+  ['clickup-vs-monday-vs-asana-small-teams-2026', 'ClickUp vs monday vs Asana — Small team project planning'],
+  ['asana-vs-clickup-vs-trello-small-teams-2026', 'Asana vs ClickUp vs Trello — Task boards, Small teams'],
+  ['mailchimp-vs-brevo-vs-kit-small-business-email-marketing-2026', 'Mailchimp vs Brevo vs Kit — Small business email marketing'],
+  ['openai-pierre-computer-acquisition-codex-2026', 'OpenAI & Pierre What it means for Codex — Developer tools, Acquisition'],
+  ['openai-gpt-6-cyber-access-business-impact-2026', 'OpenAI GPT-6 Cyber Access — Business impact, AI security'],
+  ['small-business-cybersecurity-checklist-2026', 'Small Business Cybersecurity — A practical security checklist'],
+  ['zapier-vs-make-automation-costs-2026', 'Zapier vs Make Automation Costs — Workflow pricing compared'],
+  ['vercel-vs-render-nextjs-hosting-2026', 'Vercel vs Render Next.js Hosting — Deployment, Platform costs'],
+  ['microsoft-365-copilot-usage-metrics-october-2026', 'Microsoft 365 Copilot Usage — October 2026, Key metrics'],
+  ['hubspot-vs-pipedrive-vs-zoho-crm-five-person-team-2026', 'HubSpot vs Pipedrive vs Zoho CRM — CRM for a five-person team'],
+  ['zoho-analytics-2026-ai-agents-update', 'Zoho Analytics AI Agents — 2026 product update'],
+  ['best-ai-tools-for-small-businesses-2026', 'Best AI Tools Small Business — A practical buying guide'],
+]);
+
+export function cover(p: WPPost) {
+  const alt = editorialCovers.get(p.slug);
+  if (alt) return {url: `/covers/${p.slug}.webp`, alt};
+  const media = p._embedded?.media?.[0];
+  return media ? {url: media.source_url, alt: media.alt_text || p.title.rendered} : null;
+}
+export function authorOf(p:WPPost){return p._embedded?.author?.[0]||{id:p.author,name:'ToolValueLab',slug:'toolvaluelab',link:'/author/toolvaluelab/'};}export function categoriesOf(p:WPPost){return p._embedded?.terms?.[0]||[];}export function postPath(p:WPPost){return new URL(p.link).pathname;}
