@@ -16,8 +16,35 @@ function common(seo:WPSEO|undefined,title:string,url:string,description?:string)
  openGraph:{title:stripHtml(seo?.ogTitle||seo?.title||title),description:seo?.ogDescription||seo?.description||description,url:seo?.canonical||url,siteName:SITE_NAME,images:seo?.ogImage?[{url:seo.ogImage}]:[]},
  twitter:{card:'summary_large_image',title:stripHtml(seo?.twitterTitle||seo?.ogTitle||seo?.title||title),description:seo?.twitterDescription||seo?.description||description,images:seo?.twitterImage?[seo.twitterImage]:seo?.ogImage?[seo.ogImage]:[]}};
 }
+// Apply the revision only while the original CMS copy remains in use.
+const searchRevisions = new Map<string, {originalTitle: string; originalDescription: string; title: string; description: string}>([
+  [
+    "zoho-analytics-2026-ai-agents-update",
+    {
+      "originalTitle": "Zoho Analytics 2026: New AI Agents and Plan Limits | ToolValueLab",
+      "originalDescription": "Zoho Analytics added AI agents on October 28, 2026. Explore Ask Zia, plan limits, rollout timing and what small businesses should test.",
+      "title": "Zoho Analytics AI Agents: Ask Zia, Plan Limits and Credits",
+      "description": "Explore what Ask Zia can do in Zoho Analytics, which plan and credit limits to check, and how to test an AI answer against your sales report."
+    }
+  ],
+  [
+    "microsoft-365-copilot-usage-metrics-october-2026",
+    {
+      "originalTitle": "Microsoft 365 Copilot Usage Report & Adoption Statistics (2026)",
+      "originalDescription": "Microsoft Copilot usage report & adoption rate update (2026): see expanded usage statistics, 50-license dashboard limits, Viva privacy rules, and a 30-day review.",
+      "title": "Microsoft 365 Copilot Usage Report: How to Measure Adoption",
+      "description": "Calculate Copilot adoption from active and eligible users, check dashboard access and run a 30-day review of how your team uses Microsoft 365 Copilot."
+    }
+  ]
+]);
+
 export function postMetadata(post: WPPost): Metadata {
- const base = common(post.nexilo_seo, post.title.rendered, SITE_URL + postPath(post), stripHtml(post.excerpt.rendered));
+ const revision = searchRevisions.get(post.slug);
+ const seo = post.nexilo_seo;
+ const revised = revision && seo && seo.title === revision.originalTitle && seo.description === revision.originalDescription
+   ? {...seo, title: revision.title, description: revision.description}
+   : seo;
+ const base = common(revised, post.title.rendered, SITE_URL + postPath(post), stripHtml(post.excerpt.rendered));
  const art = cover(post);
  const branded = art?.url.startsWith('/covers/');
  const image = branded ? art?.url : post.nexilo_seo?.ogImage || art?.url;
