@@ -184,6 +184,10 @@ export const guides: Partial<Record<string, Guide>> = {
     "answer": "Compress locally when you need a smaller file before upload. For example, shrinking a 4 MB photo to 500 KB cuts the initial transfer by 87.5%. Consider a hosted image service when you also need multiple sizes for different screens.",
     "sources": [
       {
+        "url": "https://toolvaluelab.com/image-compression-benchmark/",
+        "label": "JPEG vs WebP vs AVIF test data"
+      },
+      {
         "url": "https://cloudinary.com/documentation/responsive_images",
         "label": "Cloudinary responsive images"
       }
