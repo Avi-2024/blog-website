@@ -1,0 +1,50 @@
+name: Homepage responsive smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/homepage-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  homepage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check live homepage on Chrome
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node <<'NODE'
+          const { chromium } = require('@playwright/test');
+          const assert = require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            try {
+              const page=await browser.newPage();
+              const response=await page.goto('https://toolvaluelab.com/',{waitUntil:'domcontentloaded'});
+              assert.equal(response.status(),200);
+              const form=page.locator('form[aria-label="Find a guide"]');
+              await form.waitFor({timeout:12000});
+              for(const width of [320,375,768,1024,1440]){
+                await page.setViewportSize({width,height:900});
+                await page.evaluate(()=>document.fonts.ready);
+                const info=await page.evaluate(()=>({
+                  overflow:document.documentElement.scrollWidth-innerWidth,
+                  titles:document.querySelectorAll('main h1').length,
+                  articles:document.querySelectorAll('main article h2 a[href]').length,
+                  research:!!document.querySelector('main a[href="/image-compression-benchmark/"]'),
+                  tools:!!document.querySelector('main a[href="https://images.toolvaluelab.com/compress-image/"]')
+                }));
+                console.log(width,info);
+                assert(info.overflow<=1 && info.titles===1 && info.articles===8 && info.research && info.tools);
+              }
+              await form.locator('input').fill('Copilot');
+              await form.locator('button').click();
+              await page.waitForURL('**/search/?s=Copilot',{waitUntil:'domcontentloaded'});
+              console.log('Search navigation passed');
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
