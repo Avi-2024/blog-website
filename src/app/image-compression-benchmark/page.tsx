@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { SITE_URL } from '@/lib/site';
 
 const url = SITE_URL + '/image-compression-benchmark/';
@@ -28,6 +29,6 @@ export default function Benchmark(){
  <details><summary>View code and run instructions</summary><pre style={{overflowX:'auto'}}>{'python -m pip install Pillow==13.0.0 numpy==2.3.5\npython benchmark.py > results.csv\n\n'+script}</pre></details>
  <h2>Limits of this comparison</h2>
  <p>Quality 80 has different meanings across encoders. These are synthetic scenes, not photographs or browser performance tests. The results do not measure encoding speed, perceived quality or the performance of any hosted service.</p>
- <p><a href="https://images.toolvaluelab.com/">Try ToolValueLab image tools</a> · <a href="/">More software guides</a></p>
+ <p><a href="https://images.toolvaluelab.com/">Try ToolValueLab image tools</a> · <Link href="/">More software guides</Link></p>
  </article></main>
 }
