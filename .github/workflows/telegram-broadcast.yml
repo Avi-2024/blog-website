@@ -1,0 +1,45 @@
+name: Telegram Broadcast
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 3 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'editorial/*.json'
+
+permissions:
+  contents: write
+
+jobs:
+  broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Broadcast latest live posts to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: |
+          node -e "import('./scripts/social-broadcast.mjs').then(m => m.runSocialBroadcast({ maxPerSite: 1 }));"
+
+      - name: Commit updated syndication state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet editorial/syndication-state.json; then
+            git add editorial/syndication-state.json
+            git commit -m "chore(telegram): update syndication state [skip ci]"
+            git push origin main
+          fi
