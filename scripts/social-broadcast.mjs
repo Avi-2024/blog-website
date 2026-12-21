@@ -111,6 +111,9 @@ async function postTelegram(item, token, chatId) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: false }),
   });
+  if (res.status !== 200) {
+    console.warn(`[Social telegram HTTP ${res.status}]`, res.body);
+  }
   return res.status === 200;
 }
 
