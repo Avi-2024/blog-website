@@ -12,6 +12,11 @@ export async function getCategories(){return taxonomy('category');}export async 
 export async function assertPublic(id:number){return(await query("SELECT id FROM cms_posts WHERE id=$1 AND status='published'",[id])).rows.length>0;}
 export async function resolveRedirect(s:string){const p=(await query<{slug:string}>("SELECT p.published_document->>'slug' AS slug FROM cms_redirects r JOIN cms_posts p ON p.id=r.post_id WHERE r.slug=$1 AND p.status='published'",[normalizedSegment(s)])).rows[0];return p?`/${p.slug}/`:null;}
 const editorialCovers = new Map<string, string>([
+  ["vercel-vs-cloudflare-workers-pages-nextjs-hosting-cost-2026","Vercel vs Cloudflare — Workers, Pages and Next.js costs (cloud beside a triangular server)"],
+  ["claude-code-vs-openai-codex-vs-cursor-pricing-2026","Claude Code vs Codex vs Cursor — AI coding tool pricing (three code terminals)"],
+  ["best-ai-tools-for-small-ecommerce-businesses-2026","AI Tools for Small Stores — E-commerce workflows (shopping bag with ai spark)"],
+  ["turso-vs-supabase-vs-neon-serverless-database-pricing-2026","Turso vs Supabase vs Neon — Serverless database pricing (three database stacks)"],
+  ["linear-vs-jira-vs-shortcut-engineering-team-roi-2026","Linear vs Jira vs Shortcut — Engineering workflow and pricing (project board with task cards)"],
   ['trigger-dev-vs-inngest-vs-bullmq-background-jobs-2026', 'Trigger.dev vs Inngest vs BullMQ — AI agents, Background jobs'],
   ['playwright-vs-cypress-ci-parallel-testing-cost-2026', 'Playwright vs Cypress — CI sharding, Runner costs'],
   ['stripe-vs-paddle-vs-lemon-squeezy-saas-merchant-fees-2026', 'Stripe vs Paddle vs Lemon Squeezy — SaaS fees, Global tax'],
