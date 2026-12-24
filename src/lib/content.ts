@@ -24,6 +24,7 @@ const editorialCovers = new Map<string, string>([
   ['sentry-vs-axiom-vs-better-stack-nextjs-logging-cost-2026', 'Sentry vs Axiom vs Better Stack — SaaS logs, Observability costs'],
   ['clerk-vs-auth0-vs-better-auth-nextjs-pricing-2026', 'Clerk vs Auth0 vs Better Auth — Next.js pricing, 50K users'],
   ['resend-vs-postmark-vs-aws-ses-saas-transactional-email-2026', 'Resend vs Postmark vs Amazon SES — 100K emails, Delivery costs'],
+  ['resend-vs-postmark-vs-sendgrid-pricing-2026', '3D metallic cloud mail server node emitting glowing cyan and violet API data streams toward translucent glass email envelopes representing Resend vs Postmark vs SendGrid'],
   ['posthog-vs-plausible-vs-umami-privacy-analytics-2026', 'PostHog vs Plausible vs Umami — Privacy, Analytics pricing'],
   ['browser-client-side-image-compression-vs-cloudinary-2026', 'Image Compression Browser vs Cloudinary — Speed, Uploads, Privacy'],
   ['nextjs-static-export-vs-isr-vercel-bandwidth-2026', 'Next.js Hosting Static vs ISR — Vercel, Bandwidth'],
