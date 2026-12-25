@@ -68,6 +68,7 @@ const editorialCovers = new Map<string, string>([
   ['hubspot-vs-pipedrive-vs-zoho-crm-five-person-team-2026', 'HubSpot vs Pipedrive vs Zoho CRM — CRM for a five-person team'],
   ['zoho-analytics-2026-ai-agents-update', 'Zoho Analytics AI Agents — 2026 product update'],
   ['best-ai-tools-for-small-businesses-2026', 'Best AI Tools Small Business — A practical buying guide'],
+  ['ai-marketing-automation-small-businesses-2026', '3D translucent glass marketing funnel with glowing cyan and violet email envelopes flowing into CRM spheres representing HubSpot vs ActiveCampaign vs Brevo'],
 ]);
 
 export function cover(p: WPPost) {

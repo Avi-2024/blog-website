@@ -105,7 +105,7 @@ test('clampStoryText and fitCompleteCopy avoid awkward mid-sentence cutoffs and 
 test('every live editorial post produces compliant AMP Web Story structure and JSON-LD', () => {
   const editorialDir = path.join(process.cwd(), 'editorial');
   const articleFiles = readdirSync(editorialDir).filter(
-    f => f.endsWith('.json') && !f.includes('schedule') && !f.includes('syndication')
+    f => f.endsWith('.json') && !f.includes('schedule') && !f.includes('syndication') && !f.includes('history')
   );
   assert.ok(articleFiles.length >= 20);
 
