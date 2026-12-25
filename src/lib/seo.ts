@@ -56,10 +56,11 @@ export function postMetadata(post: WPPost): Metadata {
  };
 }
 export function pageMetadata(page:WPPage):Metadata{return common(page.nexilo_seo,page.title.rendered,SITE_URL+new URL(page.link).pathname);}
+const homeOgImage = SITE_URL + '/brand/og-home.png';
 const homeTitle = 'ToolValueLab | AI Tools, SaaS Reviews & Business Software';
-export const homeMetadata:Metadata={title:{absolute:homeTitle},description:SITE_DESCRIPTION,alternates:{canonical:SITE_URL+'/'},openGraph:{title:homeTitle,description:SITE_DESCRIPTION,url:SITE_URL+'/',type:'website'}};
+export const homeMetadata:Metadata={title:{absolute:homeTitle},description:SITE_DESCRIPTION,alternates:{canonical:SITE_URL+'/'},openGraph:{title:homeTitle,description:SITE_DESCRIPTION,url:SITE_URL+'/',siteName:SITE_NAME,type:'website',images:[{url:homeOgImage,width:1200,height:630,alt:'ToolValueLab — AI Tools, SaaS Pricing & Cloud Cost Benchmarks'}]},twitter:{card:'summary_large_image',title:homeTitle,description:SITE_DESCRIPTION,images:[homeOgImage]}};
 
-export async function homepageMetadata():Promise<Metadata>{const settings=await cmsSettings();return settings?common(settings.homeSeo,homeTitle,SITE_URL+'/',SITE_DESCRIPTION):homeMetadata;}
+export async function homepageMetadata():Promise<Metadata>{const settings=await cmsSettings();const seo=settings?.homeSeo;const withOg={...seo,ogImage:seo?.ogImage||homeOgImage,twitterImage:seo?.twitterImage||homeOgImage};return settings?common(withOg,homeTitle,SITE_URL+'/',SITE_DESCRIPTION):homeMetadata;}
 
 export async function archiveMetadata(kind:'category'|'tag'|'author',slug:string,page=1):Promise<Metadata>{
  const record=kind==='category'?await getCategory(slug):kind==='tag'?(await getTags()).find(t=>decodeURIComponent(t.slug)===decodeURIComponent(slug)):await getUser(slug);
