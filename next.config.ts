@@ -6,6 +6,7 @@ if (cloudName && !/^[a-zA-Z0-9_-]+$/.test(cloudName)) throw new Error('Invalid C
 const config:NextConfig={
   trailingSlash:true,
   poweredByHeader:false,
+  experimental:{agentUpgrade:'security'},
   serverExternalPackages:['pg','@electric-sql/pglite'],
   images:{
     remotePatterns:[
