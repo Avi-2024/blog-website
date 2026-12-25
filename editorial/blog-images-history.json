@@ -68,5 +68,19 @@
     "processingDate": "2026-12-24T09:17:45.372Z",
     "publicationStatus": "staged",
     "verificationStatus": "local-verified"
+  },
+  {
+    "website": "toolvaluelab.com",
+    "postId": null,
+    "slug": "n8n-vs-zapier-vs-make-relay-ai-workflow-2026",
+    "filename": "n8n-vs-zapier-vs-make-relay-ai-workflow-2026.webp",
+    "altText": "3D translucent glass workflow nodes linked by glowing cyan and violet automation pipelines with metallic gears and webhook connectors representing n8n vs Zapier vs Make vs Relay (A",
+    "mediaTitle": "n8n vs Zapier vs Make vs Relay | ToolValueLab",
+    "previousFeaturedImage": null,
+    "newFeaturedImage": "D:\\gemini\\antigravity\\scratch\\blog-website\\public\\covers\\n8n-vs-zapier-vs-make-relay-ai-workflow-2026.webp",
+    "bytes": 67460,
+    "processingDate": "2026-12-25T06:30:39.798Z",
+    "publicationStatus": "staged",
+    "verificationStatus": "local-verified"
   }
 ]

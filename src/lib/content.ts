@@ -35,6 +35,7 @@ const editorialCovers = new Map<string, string>([
   ['supabase-vs-firebase-pricing-vector-comparison-2026', 'Supabase vs Firebase — Database pricing, Vectors'],
   ['lovable-vs-bolt-new-vs-v0-ai-app-builders-2026', 'Lovable vs Bolt.new vs v0 — AI app builders compared'],
   ['n8n-vs-make-vs-zapier-automation-costs-2026', 'n8n vs Make vs Zapier — Workflow automation costs'],
+  ['n8n-vs-zapier-vs-make-relay-ai-workflow-2026', '3D translucent glass workflow nodes linked by glowing cyan and violet automation pipelines representing n8n vs Zapier vs Make vs Relay'],
   ['perplexity-pro-vs-chatgpt-plus-vs-claude-research-2026', 'Perplexity Pro vs ChatGPT Plus — Claude, AI research tools'],
   ['deepseek-v3-r1-vs-chatgpt-business-2026', 'DeepSeek vs ChatGPT Business AI — V3, R1, Team workflows'],
   ['cursor-vs-github-copilot-2026', 'Cursor vs GitHub Copilot — AI coding assistants'],
