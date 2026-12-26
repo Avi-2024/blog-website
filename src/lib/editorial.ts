@@ -70,7 +70,7 @@ export function prepareArticleHtml(rawHtml: string): {
   });
 
   const faqs: { question: string; answer: string }[] = [];
-  const faqHeading = html.match(/<h2[^>]*>[\s\S]*?(?:frequently asked questions|\bfaq\b)[\s\S]*?<\/h2>/i);
+  const faqHeading = html.match(/<h2[^>]*>(?:(?!<\/h2>)[\s\S])*?(?:frequently asked questions|\bfaq\b)(?:(?!<\/h2>)[\s\S])*?<\/h2>/i);
   if (faqHeading && faqHeading.index !== undefined) {
     const afterFaq = html.slice(faqHeading.index + faqHeading[0].length);
     const nextH2 = afterFaq.search(/<h2\b/i);
