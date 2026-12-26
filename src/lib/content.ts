@@ -69,6 +69,7 @@ const editorialCovers = new Map<string, string>([
   ['zoho-analytics-2026-ai-agents-update', 'Zoho Analytics AI Agents — 2026 product update'],
   ['best-ai-tools-for-small-businesses-2026', 'Best AI Tools Small Business — A practical buying guide'],
   ['ai-marketing-automation-small-businesses-2026', '3D translucent glass marketing funnel with glowing cyan and violet email envelopes flowing into CRM spheres representing HubSpot vs ActiveCampaign vs Brevo'],
+  ['best-ai-tools-cross-border-ecommerce-2026', '3D translucent glass globe encircled by glowing cyan and violet shipping arcs, metallic parcels, payment shields, and AI translation crystal nodes representing cross-border e-commerce AI tools'],
 ]);
 
 export function cover(p: WPPost) {
