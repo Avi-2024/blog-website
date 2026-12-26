@@ -75,27 +75,31 @@ async function getSuggest(q, gl = 'us') {
   }
 }
 
-async function getGscRows(token, siteUrl, dimensions = ['query'], days = 28, rowLimit = 25) {
+async function getGscRows(token, siteUrl, dimensions = ['query'], days = 28, rowLimit = 200, dataState = 'all') {
   const end = new Date().toISOString().slice(0, 10);
   const start = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   const r = await fetchUrl(
     `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
     'POST',
     { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    { startDate: start, endDate: end, dimensions, rowLimit }
+    { startDate: start, endDate: end, dimensions, rowLimit, dataState }
   );
-  return JSON.parse(r.raw).rows || [];
+  const rows = JSON.parse(r.raw).rows || [];
+  return rows.sort((a, b) => (b.impressions - a.impressions) || (b.clicks - a.clicks) || (a.position - b.position));
 }
 
 async function main() {
   const token = await getAccessToken();
-  const [trendsUs, trendsIn, tvlQueries, tvlPages, nexiloQueries, jobsQueries] = await Promise.all([
+  const [trendsUs, trendsIn, tvlFresh, tvlQueries, tvlPages, nexiloFresh, nexiloQueries, jobsFresh, jobsQueries] = await Promise.all([
     getGoogleTrends('US').catch(() => []),
     getGoogleTrends('IN').catch(() => []),
-    getGscRows(token, 'sc-domain:toolvaluelab.com', ['query'], 28, 30).catch(() => []),
-    getGscRows(token, 'sc-domain:toolvaluelab.com', ['page'], 28, 50).catch(() => []),
-    getGscRows(token, 'https://nexilolabs.com/', ['query'], 28, 25).catch(() => []),
-    getGscRows(token, 'https://jobs.nexilolabs.com/', ['query'], 28, 25).catch(() => []),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['query'], 2, 200, 'all').catch(() => []),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['query'], 28, 200, 'all').catch(() => []),
+    getGscRows(token, 'sc-domain:toolvaluelab.com', ['page'], 28, 100, 'all').catch(() => []),
+    getGscRows(token, 'https://nexilolabs.com/', ['query'], 2, 100, 'all').catch(() => []),
+    getGscRows(token, 'https://nexilolabs.com/', ['query'], 28, 100, 'all').catch(() => []),
+    getGscRows(token, 'https://jobs.nexilolabs.com/', ['query'], 2, 100, 'all').catch(() => []),
+    getGscRows(token, 'https://jobs.nexilolabs.com/', ['query'], 28, 100, 'all').catch(() => []),
   ]);
   const imagesPages = tvlPages.filter((r) => r.keys[0]?.includes('images.toolvaluelab.com'));
 
@@ -129,17 +133,22 @@ async function main() {
     `- Tech/Exam matches: ${inTech.length ? inTech.map((x) => `${x.title} (${x.traffic})`).join(', ') : 'None in current RSS batch'}`,
     `- Top 10 IN Trends: ${trendsIn.slice(0, 10).map((x) => `${x.title} (${x.traffic})`).join(', ') || 'Unavailable'}`,
     '',
-    '## 3. GSC 28d Top Queries (ToolValueLab + Images)',
-    ...tvlQueries.slice(0, 15).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`),
+    '## 3a. GSC Fresh 48h Queries (dataState=all — ToolValueLab + Images)',
+    ...(tvlFresh.length ? tvlFresh.slice(0, 40).map((r) => `- imp=${r.impressions} clicks=${r.clicks} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No fresh query rows yet']),
+    '',
+    '## 3b. GSC 28d Top Queries (Sorted by Impressions DESC — ToolValueLab + Images)',
+    ...tvlQueries.slice(0, 40).map((r) => `- imp=${r.impressions} clicks=${r.clicks} pos=${r.position.toFixed(1)} | ${r.keys[0]}`),
     '',
     '## 4. GSC 28d Top Pages (images.toolvaluelab.com)',
     ...(imagesPages.length ? imagesPages.map((r) => `- clicks=${r.clicks} imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No page rows yet']),
     '',
-    '## 5. GSC 28d Top Queries (NexiloLabs)',
-    ...(nexiloQueries.length ? nexiloQueries.slice(0, 10).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No query rows yet']),
+    '## 5. GSC Fresh 48h & 28d Top Queries (NexiloLabs)',
+    ...(nexiloFresh.length ? nexiloFresh.slice(0, 15).map((r) => `- [48h] imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- [48h] No fresh query rows yet']),
+    ...(nexiloQueries.length ? nexiloQueries.slice(0, 15).map((r) => `- [28d] imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- [28d] No query rows yet']),
     '',
-    '## 5b. GSC 28d Top Queries (jobs.nexilolabs.com)',
-    ...(jobsQueries.length ? jobsQueries.slice(0, 10).map((r) => `- imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- No query rows yet (new property)']),
+    '## 5b. GSC Fresh 48h & 28d Top Queries (jobs.nexilolabs.com)',
+    ...(jobsFresh.length ? jobsFresh.slice(0, 15).map((r) => `- [48h] imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- [48h] No fresh query rows yet']),
+    ...(jobsQueries.length ? jobsQueries.slice(0, 15).map((r) => `- [28d] imp=${r.impressions} pos=${r.position.toFixed(1)} | ${r.keys[0]}`) : ['- [28d] No query rows yet (new property)']),
     '',
     '## 6. Google Autocomplete Long-Tail Checks',
     ...suggests.map((s) => `- [${s.gl.toUpperCase()} "${s.q}"]: ${s.results.join(' | ') || 'none'}`),
