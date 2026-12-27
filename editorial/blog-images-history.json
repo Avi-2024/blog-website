@@ -110,5 +110,19 @@
     "processingDate": "2026-12-26T07:43:42.316Z",
     "publicationStatus": "staged",
     "verificationStatus": "local-verified"
+  },
+  {
+    "website": "toolvaluelab.com",
+    "postId": null,
+    "slug": "coolify-vs-vercel-self-hosted-nextjs-cost-2026",
+    "filename": "coolify-vs-vercel-self-hosted-nextjs-cost-2026.webp",
+    "altText": "3D translucent glass server racks, rounded container pods, and glowing cyan and violet fiber-optic arcs connecting to floating cloud prisms representing Coolify vs Vercel Self-Host",
+    "mediaTitle": "Coolify vs Vercel Self-Hosted Next.js | ToolValueLab",
+    "previousFeaturedImage": null,
+    "newFeaturedImage": "D:\\gemini\\antigravity\\scratch\\blog-website\\public\\covers\\coolify-vs-vercel-self-hosted-nextjs-cost-2026.webp",
+    "bytes": 52826,
+    "processingDate": "2026-12-27T07:02:56.783Z",
+    "publicationStatus": "staged",
+    "verificationStatus": "local-verified"
   }
 ]
