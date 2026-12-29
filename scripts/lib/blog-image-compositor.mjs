@@ -120,7 +120,9 @@ export async function compositeFeaturedImage({
 
   <!-- ToolValueLab / NexiloLabs brand mark + wordmark -->
   <rect x="${MARGIN}" y="${brandY}" width="26" height="26" rx="7" fill="url(#textGrad)"/>
-  <path d="M${MARGIN + 7} ${brandY + 9}h12M${MARGIN + 13} ${brandY + 9}v10" stroke="#061022" stroke-width="2.8" stroke-linecap="round"/>
+  ${String(brand).toUpperCase().includes('NEXILO')
+    ? `<path d="M${MARGIN + 8} ${brandY + 19}v-12l10 12v-12" fill="none" stroke="#061022" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="M${MARGIN + 7} ${brandY + 9}h12M${MARGIN + 13} ${brandY + 9}v10" stroke="#061022" stroke-width="2.8" stroke-linecap="round"/>`}
   <text x="${MARGIN + 36}" y="${brandY + 19}" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="18" letter-spacing="2.2" fill="#E1EAFF">${escapeXml(brand)}</text>
 
   <!-- ExtraBold 800 headline (+10% scale) -->
