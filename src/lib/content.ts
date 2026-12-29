@@ -73,6 +73,11 @@ const editorialCovers = new Map<string, string>([
   ['coolify-vs-vercel-self-hosted-nextjs-cost-2026', '3D translucent glass server racks, rounded container pods, and glowing cyan and violet fiber-optic arcs connecting to floating cloud prisms representing Coolify vs Vercel Next.js hosting'],
   ['imgix-vs-cloudinary-image-cdn-pricing-comparison-2026', '3D translucent glass photo frames and glowing cyan and violet edge-delivery fiber arcs representing Imgix vs Cloudinary image CDN optimization'],
   ['best-ai-tools-b2b-ecommerce-revenue-growth-2026', '3D translucent glass revenue growth dashboard with ascending cyan and violet bars representing Best AI Tools for B2B E-Commerce'],
+  ['how-to-measure-microsoft-copilot-roi-active-usage-2026', '3D translucent glass KPI dashboard gauge with glowing cyan and violet usage trend rings representing Microsoft Copilot ROI measurement'],
+  ['cybersecurity-checklist-financial-institutions-fintech-2026', '3D translucent glass shield with glowing cyan and violet biometric security rings representing 2026 FinTech cybersecurity controls'],
+  ['pipedrive-vs-hubspot-vs-zoho-crm-client-delivery-2026', 'Three translucent 3D glass pipeline stages connected by glowing cyan and violet nodes representing Pipedrive vs HubSpot vs Zoho CRM'],
+  ['clerk-vs-auth0-javascript-saas-authentication-2026', '3D translucent glass identity keycard and twin cyan and violet authentication rings representing Clerk vs Auth0 JavaScript SaaS auth'],
+  ['plausible-vs-umami-self-hosted-analytics-2026', '3D translucent glass privacy analytics wave chart with glowing cyan and violet curves representing Plausible vs Umami analytics'],
 ]);
 
 export function cover(p: WPPost) {
