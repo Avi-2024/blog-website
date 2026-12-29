@@ -72,6 +72,7 @@ const editorialCovers = new Map<string, string>([
   ['best-ai-tools-cross-border-ecommerce-2026', '3D translucent glass globe encircled by glowing cyan and violet shipping arcs, metallic parcels, payment shields, and AI translation crystal nodes representing cross-border e-commerce AI tools'],
   ['coolify-vs-vercel-self-hosted-nextjs-cost-2026', '3D translucent glass server racks, rounded container pods, and glowing cyan and violet fiber-optic arcs connecting to floating cloud prisms representing Coolify vs Vercel Next.js hosting'],
   ['imgix-vs-cloudinary-image-cdn-pricing-comparison-2026', '3D translucent glass photo frames and glowing cyan and violet edge-delivery fiber arcs representing Imgix vs Cloudinary image CDN optimization'],
+  ['best-ai-tools-b2b-ecommerce-revenue-growth-2026', '3D translucent glass revenue growth dashboard with ascending cyan and violet bars representing Best AI Tools for B2B E-Commerce'],
 ]);
 
 export function cover(p: WPPost) {
