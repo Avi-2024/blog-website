@@ -1,0 +1,116 @@
+# SEO, AEO, GEO & Multi-Site Publishing — Master Playbook (Living SOP)
+
+> **Purpose:** Permanent, step-by-step operating manual for all 4 websites (`toolvaluelab.com`, `images.toolvaluelab.com`, `nexilolabs.com`, `jobs.nexilolabs.com`). Follow every step without skipping. Whenever a new rule, bug, algorithm shift, or winning pattern is discovered, append it to **Section 8: Living Lessons Learned Log** and commit it to `main`.
+
+---
+
+## 1. Golden Operating Rules (Never Skip)
+1. **Verify Before Claiming:** Never report a URL as live, an image as uploaded, a test as passing, or a post as indexed without running the live check and reading its output.
+2. **Data Over Guessing:** Every new post, queue order change, and FAQ optimization must be tied to verified GSC queries (`28d` / `48h` / Generative AI report / `6m`), Google Trends, or Autocomplete.
+3. **Strict Niche Discipline:** Never publish off-niche posts just for impressions (e.g., no `Bilibili` / `MP Scooty` / `YouTube 7s` on `nexilolabs.com`).
+4. **Autonomous Routine Execution:** Routine SEO/AEO/GEO improvements, cover generation, cross-linking, tests, git pushes, and indexing pings run autonomously without unnecessary confirmation prompts.
+5. **Respect Pauses:** Keep `PAUSE_NEXILOLABS_PUBLISHING = true` until `nexilolabs.com` GSC `Crawled – currently not indexed` validation passes. During validation, strengthen **existing `27` posts** instead of adding new posts.
+
+---
+
+## 2. Site-by-Site Architecture & Repos
+
+| Domain | Platform / Repo | Primary Market & Niche | Key Rules |
+|---|---|---|---|
+| `toolvaluelab.com` | Next.js (`blog-website`, branch `main`) | Tier-1 US/UK/CA — AI Tools, SaaS Pricing, Dev Infra | Daily `09:00 AM IST` publish from `editorial/queued-toolvaluelab/` |
+| `images.toolvaluelab.com` | Next.js (`image-tool`, branch `main`) | Global + India — Browser-local Image/PDF/Exam utilities | Never upload user files; maintain Indian exam presets (`140×60`, `300×100`, PAN, SSC) |
+| `nexilolabs.com` | WordPress (`WP REST API` + Site Kit + Rank Math + Surge) | India Tech, AI, SaaS, GST/DPDP Compliance | Strict INR (`₹`) + `18% GST` / UPI / RBI context; **YMYL disclaimers** required on tax/legal/payment posts |
+| `jobs.nexilolabs.com` | Next.js (`careerpulse`, branch `master`!) | India Freshers, Off-Campus Drives, Internships | Keep 0-job categories `noindex, follow` and excluded from `sitemap.xml` |
+
+---
+
+## 3. Daily `09:00 AM IST` Autonomous Flow (Zero-Skip Checklist)
+
+1. **Pull Latest Repo & Run Publisher:**
+   - Run `node scripts/daily-multi-site-publisher.mjs` in `D:/gemini/antigravity/scratch/blog-website`.
+   - Confirm queued JSON `imageFile` actually exists in `public/` before promotion (otherwise the publisher skips the file!).
+2. **Ensure `1280×720` Master WebP Cover Exists:**
+   - Standard size: `1280×720` WebP (`< 100 KB`), dark navy `#061022` with cyan (`#39DCFF`) / violet (`#B292FF`) accents, zero text overlap, zero watermarks.
+   - If `image-generator` returns `HTTP 503`, immediately use the deterministic headless Playwright Chromium SVG renderer + `generatePreviewCover(..., previewOnly: false)` from `scripts/blog-images.mjs`.
+   - Visually inspect the generated `.webp` via `read_file`.
+   - Register the slug + descriptive ALT text in `editorialCovers` inside `src/lib/content.ts`.
+3. **Pre-Push Validation:**
+   - Ensure quotes inside `editorial/*.json` `"html"` are escaped as `\"`.
+   - Run `node --conditions=react-server --import tsx --test tests/web-stories.test.ts` (must pass **3/3**).
+   - Run `npm run typecheck` (`tsc --noEmit`, must exit **0**).
+4. **Commit, Rebase & Push:**
+   - Always run `git pull --rebase --autostash origin main` before `git push origin main` (GitHub Actions / cron may update `editorial/syndication-state.json` or `editorial/blog-images-history.json`).
+   - Note: `careerpulse` uses branch **`master`**, not `main`!
+5. **Post-Deploy Live Verification (Wait 65–120s for Vercel):**
+   - Verify `HTTP 200` on: new post URL, AMP Web Story (`/stories/<slug>/`), and cover WebP (`/covers/<slug>.webp`).
+   - Verify HTML contains `FAQPage`, `<amp-story`, and the cover filename.
+   - If a deploy is queued behind other Vercel projects, check `vercel ls --yes` and re-verify once `Ready`.
+6. **Instant Discovery & Syndication:**
+   - Ping Google Indexing API (`pingGoogleIndexing(url)`) → expect `HTTP 200`.
+   - Ping IndexNow (`pingIndexNow(urls, { host })`) → expect `HTTP 200` or `202`.
+   - Verify 24h-delayed Dev.to canonical post, Telegram/Bluesky/Mastodon broadcast, and GitHub Benchmarks (`Avi-2024/ai-saas-benchmarks-2026`).
+7. **Run Daily Keyword & Trend Research:**
+   - Run `node scripts/daily-keyword-trend-research.mjs`.
+   - Review fresh 48h & 28d rising queries (`pos 5–35`) and **Generative AI / AI Overviews** impressions.
+   - Add direct-answer FAQ blocks + internal cross-links to breakout/Page-2 winners immediately.
+   - Keep `editorial/queued-toolvaluelab/` sorted by **highest 6-month / 28-day GSC impression volume** first, with all covers pre-generated (`covers/<slug>.webp`).
+
+---
+
+## 4. Content, Senior SEO, AEO, GEO & YMYL Rules
+- **Snippet-Ready Intro:** Open with a 2–3 sentence direct answer (verdict, pricing, or exact rule).
+- **Strictly Banned AI Fluff:** Never use *"In today's digital landscape"*, *"Delve into"*, *"Game-changer"*, *"Unlock"*, *"Look no further"*, *"In conclusion"*.
+- **Scannable AEO/GEO Structure:**
+  - Question-based `H2`/`H3` headings.
+  - At least 1 structured comparison `<table>` (pricing, limits, pros/cons, best fit).
+  - For AI-chat-style single-recommendation prompts (e.g., *"ClickUp or Trello?"*), give an explicit 1-sentence **single verdict** per persona (`in-house` vs `agency`).
+  - Short paragraphs (2–3 lines) + 4–5 crisp FAQs (`FAQPage` JSON-LD).
+- **Topic Hub Cross-Linking:** Whenever a query cluster breaks out (e.g., `E-Commerce AI`, `Auth`, `Image CDN`), cross-link all sibling pillar posts bidirectionally.
+- **NexiloLabs India E-E-A-T & YMYL Rules:**
+  - Use INR (`₹`) pricing, `18% GST` (e.g., `2%` fee = `2.36%` effective with GST), UPI / RuPay / RBI ₹15,000 e-mandate context, and Indian server latency.
+  - Tax, legal, compliance, and fintech posts (`GST`, `DPDP`, `UPI`, `Razorpay/Cashfree`, accounting software) **must** include an explicit **"Editorial Disclaimer — not financial/tax/legal advice, consult a CA or legal counsel"** + official govt links (`cbic.gov.in`, `meity.gov.in`, `rbi.org.in`, `npci.org.in`, `indiaai.gov.in`).
+  - Keep author name standardized as **`Avi Tamrakar`** (never `Tamarakar`).
+
+---
+
+## 5. AdSense Readiness & Technical Compliance Checklist (All 4 Sites)
+Before clicking **Request Review** in AdSense, verify ALL of these on bare URLs (no `?nocache=`):
+1. `ca-pub-7565150478866122` AdSense script **and** `<meta name="google-adsense-account" content="ca-pub-7565150478866122">` present on `/`.
+2. `/ads.txt` returns `HTTP 200` with exact line: `google.com, pub-7565150478866122, DIRECT, f08c47fec0942fa0`.
+3. Legal/Trust pages return `HTTP 200` and are linked in the footer:
+   - `/about/`, `/contact/`, `/privacy-policy/` (or `/privacy/`), `/terms-conditions/` (or `/terms/`), `/disclaimer/`, `/editorial-standards/` (or `/editorial-policy/`).
+4. Privacy Policy **explicitly discloses** Google AdSense third-party advertising cookies + opt-out links (`https://adssettings.google.com/` and `https://policies.google.com/technologies/ads`). Never leave *"No ad network is integrated"* on a site with AdSense code.
+5. **No empty categories** indexed in `sitemap.xml` (`jobs.nexilolabs.com`: 0-job categories get `noindex, follow`).
+6. **Site Kit Warning:** Never connect **Google Ads (`AW-` Conversion ID)** when setting up **Google AdSense**!
+7. **AdSense Dashboard Checks:** Complete Payments info (exact bank name/address), publish **GDPR** + **US state privacy (CPRA)** messages under **Privacy & messaging**.
+
+---
+
+## 6. WordPress (`nexilolabs.com`) Operational Notes
+- **REST API Auth:** Uses `wpusername9227` Application Password (`scripts/publish-nexilo-editorial.mjs`). Note: Antigravity's WP MCP plugin may point to a different site (`hairaccessories.ae`); always use the `nexilolabs.com` REST API directly.
+- **Cache Flush Trap (`Surge`):** If bare URLs (like `/ads.txt`) serve stale/empty content while `?nocache=...` shows fresh content, toggle the `surge/surge` plugin `inactive` → `active` via WP REST API to clear Surge's disk cache.
+- **All `27/27` Posts Baseline (2026-12-29):** Featured media `27/27`, FAQ `27/27`, Comparison tables `27/27`, Internal links `>= 2` `27/27`, YMYL disclaimers added on `3493`, `4049`, `4051`, `4069`, `4074`.
+
+---
+
+## 7. Queue Priority Management
+- Sort `editorial/queued-toolvaluelab/*.json` by **real GSC impression volume** (highest first), never randomly.
+- Current queue (`2026-12-30` → `2027-01-03`, all `1280×720` WebP covers pre-generated):
+  1. `2026-12-30` — `clerk-vs-auth0-javascript-saas-authentication-2026` (`63` 6m imp)
+  2. `2026-12-31` — `how-to-measure-microsoft-copilot-roi-active-usage-2026` (`30` 6m imp)
+  3. `2027-01-01` — `pipedrive-vs-hubspot-vs-zoho-crm-client-delivery-2026` (`16` 6m imp)
+  4. `2027-01-02` — `plausible-vs-umami-self-hosted-analytics-2026` (`10` 6m imp)
+  5. `2027-01-03` — `cybersecurity-checklist-financial-institutions-fintech-2026` (`1` 6m imp)
+- **Next Queue Wave (`2027-01-04+`):** `redis-vs-upstash` pricing/limits (`7` imp breakout) & upgrading existing `vercel-vs-render-nextjs-hosting-2026` (`15` imp).
+
+---
+
+## 8. Living Lessons Learned Log (Append Every New Discovery!)
+- **2026-12-28:** `image-generator` (`gemini-nano-banana-3`) can return `HTTP 503`; fallback to headless Playwright Chromium SVG → `generatePreviewCover(..., previewOnly: false)` produces clean `32–43 KB` `1280×720` WebP covers reliably.
+- **2026-12-28:** Always use `git pull --rebase --autostash origin main` before `git push origin main` because `editorial/blog-images-history.json` or `syndication-state.json` may have unstaged/remote updates.
+- **2026-12-28:** `careerpulse` (`jobs.nexilolabs.com`) uses git branch **`master`**, not `main`.
+- **2026-12-28:** `images.toolvaluelab.com/privacy/` previously said *"No ad network is integrated"* while serving `ca-pub-7565150478866122` — always audit Privacy Policy text against live ad scripts.
+- **2026-12-29:** On `nexilolabs.com`, **Surge** WordPress cache can cache an empty `/ads.txt` on the bare URL while `?nocache=` returns the real line; always verify bare URLs without query params and toggle `surge/surge` to flush cache.
+- **2026-12-29:** `daily-multi-site-publisher.mjs` skips any queued JSON whose `imageFile` does not exist in `public/`. Always pre-generate `public/covers/<slug>.webp` and point `imageFile` to `covers/<slug>.webp`.
+- **2026-12-29:** Always check `nexilolabs.com` lifetime GSC exports against live published posts — `86.2%` of lifetime impressions came from deleted/off-niche clusters (`Bilibili`, `MP Scooty`, `GPT-6 Astra`). Keep off-niche topics out!
+- **2026-12-29:** `toolvaluelab.com` Generative AI / AI Overviews impressions grew **`+311.9%` WoW** (`67` → `276`), led by **`AI Tools for E-Commerce`** (`0` → `201` on `/best-ai-tools-for-small-ecommerce-businesses-2026/`). Direct tables + cross-linked 3-post hubs accelerate citation → click conversion.
