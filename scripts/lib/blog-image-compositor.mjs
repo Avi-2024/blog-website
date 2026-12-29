@@ -109,6 +109,12 @@ export async function compositeFeaturedImage({
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#ambientCyan)"/>
 </svg>`;
 
+  const isNexilo = String(brand).toUpperCase().includes('NEXILO');
+  const brandLogoCandidates = isNexilo
+    ? [path.join(process.cwd(), 'public', 'brand', 'nexilolabs-icon.webp'), path.join(process.cwd(), 'public', 'brand', 'nexilolabs-icon.png')]
+    : [path.join(process.cwd(), 'public', 'brand', 'icon.webp'), path.join(process.cwd(), 'public', 'brand', 'icon.png')];
+  const brandLogoPath = brandLogoCandidates.find((p) => existsSync(p)) || null;
+
   const svgTextLayer = `
 <svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -119,10 +125,10 @@ export async function compositeFeaturedImage({
   </defs>
 
   <!-- ToolValueLab / NexiloLabs brand mark + wordmark -->
-  <rect x="${MARGIN}" y="${brandY}" width="26" height="26" rx="7" fill="url(#textGrad)"/>
-  ${String(brand).toUpperCase().includes('NEXILO')
+  ${brandLogoPath ? '' : `<rect x="${MARGIN}" y="${brandY}" width="26" height="26" rx="7" fill="url(#textGrad)"/>
+  ${isNexilo
     ? `<path d="M${MARGIN + 8} ${brandY + 19}v-12l10 12v-12" fill="none" stroke="#061022" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`
-    : `<path d="M${MARGIN + 7} ${brandY + 9}h12M${MARGIN + 13} ${brandY + 9}v10" stroke="#061022" stroke-width="2.8" stroke-linecap="round"/>`}
+    : `<path d="M${MARGIN + 7} ${brandY + 9}h12M${MARGIN + 13} ${brandY + 9}v10" stroke="#061022" stroke-width="2.8" stroke-linecap="round"/>`}`}
   <text x="${MARGIN + 36}" y="${brandY + 19}" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="18" letter-spacing="2.2" fill="#E1EAFF">${escapeXml(brand)}</text>
 
   <!-- ExtraBold 800 headline (+10% scale) -->
@@ -163,22 +169,31 @@ export async function compositeFeaturedImage({
   const artLeft = WIDTH - artSize + 60;
   const artTop = Math.round((HEIGHT - artSize) / 2);
 
+  const layers = [
+    { input: artBuffer, left: artLeft, top: artTop },
+    { input: Buffer.from(svgTextLayer), left: 0, top: 0 },
+  ];
+  if (brandLogoPath) {
+    const logoMask = Buffer.from('<svg width="28" height="28"><rect x="0" y="0" width="28" height="28" rx="7" fill="#fff"/></svg>');
+    const logoBuf = await sharp(brandLogoPath)
+      .resize(28, 28, { fit: 'cover' })
+      .ensureAlpha()
+      .composite([{ input: logoMask, blend: 'dest-in' }])
+      .png()
+      .toBuffer();
+    layers.push({ input: logoBuf, left: MARGIN, top: brandY - 1 });
+  }
+
   let quality = 88;
   let finalBuffer = await sharp(Buffer.from(svgBase))
-    .composite([
-      { input: artBuffer, left: artLeft, top: artTop },
-      { input: Buffer.from(svgTextLayer), left: 0, top: 0 },
-    ])
+    .composite(layers)
     .webp({ quality })
     .toBuffer();
 
   if (finalBuffer.length > 100 * 1024) {
     quality = 82;
     finalBuffer = await sharp(Buffer.from(svgBase))
-      .composite([
-        { input: artBuffer, left: artLeft, top: artTop },
-        { input: Buffer.from(svgTextLayer), left: 0, top: 0 },
-      ])
+      .composite(layers)
       .webp({ quality })
       .toBuffer();
   }
