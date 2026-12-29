@@ -111,8 +111,8 @@ export async function compositeFeaturedImage({
 
   const isNexilo = String(brand).toUpperCase().includes('NEXILO');
   const brandLogoCandidates = isNexilo
-    ? [path.join(process.cwd(), 'public', 'brand', 'nexilolabs-icon.webp'), path.join(process.cwd(), 'public', 'brand', 'nexilolabs-icon.png')]
-    : [path.join(process.cwd(), 'public', 'brand', 'icon.webp'), path.join(process.cwd(), 'public', 'brand', 'icon.png')];
+    ? [path.join(process.cwd(), 'public', 'brand', 'nexilolabs-icon.webp'), path.join(process.cwd(), 'public', 'brand', 'story-logo.png'), path.join(process.cwd(), 'public', 'brand', 'icon.webp')]
+    : [path.join(process.cwd(), 'public', 'brand', 'favicon.svg')];
   const brandLogoPath = brandLogoCandidates.find((p) => existsSync(p)) || null;
 
   const svgTextLayer = `
