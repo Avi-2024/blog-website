@@ -1,0 +1,10 @@
+# 4-Site Live SEO & Impression Tracking Log
+
+Run `node scripts/seo-tracker.mjs` anytime to append a fresh verified snapshot.
+
+| Date | Site | HTTP | ads.txt | Sitemap URLs | 28d Imp | 28d Clicks | 28d Pos | 48h Imp | 48h Clicks | 48h Pos |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12-29 | toolvaluelab.com | 200 | OK | 99 | 760 | 4 | 53.3 | 140 | 1 | 51.8 |
+| 2026-12-29 | images.toolvaluelab.com | 200 | OK | 30 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-29 | nexilolabs.com | 200 | OK | 2 | 20 | 0 | 5 | 1 | 0 | 3 |
+| 2026-12-29 | jobs.nexilolabs.com | 200 | OK | 36 | 5 | 2 | 4 | 3 | 0 | 6 |
