@@ -149,6 +149,11 @@
       "id": 5364893,
       "url": "https://dev.to/avi_tamrakar_b3e679ffead2/linear-vs-jira-vs-shortcut-engineering-workflow-speed-per-seat-pricing-2026-57i",
       "syndicatedAt": "2026-12-25T06:31:01.098Z"
+    },
+    "https://toolvaluelab.com/imgix-vs-cloudinary-image-cdn-pricing-comparison-2026/": {
+      "id": 5402062,
+      "url": "https://dev.to/avi_tamrakar_b3e679ffead2/imgix-vs-cloudinary-2026-image-cdn-pricing-bandwidth-client-side-alternatives-33am",
+      "syndicatedAt": "2026-12-29T07:00:15.027Z"
     }
   },
   "telegram": {
@@ -189,7 +194,8 @@
     "https://toolvaluelab.com/cloudflare-r2-vs-aws-s3-egress-cost-calculator-2026/": "2026-12-28T06:51:20.614Z",
     "https://toolvaluelab.com/cursor-rules-vs-windsurf-rules-monorepo-guide-2026/": "2026-12-28T12:31:38.808Z",
     "https://toolvaluelab.com/pgvector-vs-pinecone-vs-qdrant-rag-cost-2026/": "2026-12-28T15:13:41.469Z",
-    "https://toolvaluelab.com/imgix-vs-cloudinary-image-cdn-pricing-comparison-2026/": "2026-12-28T18:07:24.311Z"
+    "https://toolvaluelab.com/imgix-vs-cloudinary-image-cdn-pricing-comparison-2026/": "2026-12-28T18:07:24.311Z",
+    "https://toolvaluelab.com/notion-ai-vs-microsoft-copilot-productivity-roi-2026/": "2026-12-29T07:00:23.761Z"
   },
   "bluesky": {
     "https://toolvaluelab.com/playwright-vs-cypress-ci-parallel-testing-cost-2026/": "2026-12-19T16:10:07.472Z",
@@ -205,7 +211,9 @@
     "https://toolvaluelab.com/turso-vs-supabase-vs-neon-serverless-database-pricing-2026/": "2026-12-24T09:18:25.798Z",
     "https://nexilolabs.com/nsdl-utiitsl-pan-card-photo-signature-resize-guide-2026/": "2026-12-24T09:18:27.814Z",
     "https://toolvaluelab.com/linear-vs-jira-vs-shortcut-engineering-team-roi-2026/": "2026-12-25T06:31:20.581Z",
-    "https://nexilolabs.com/gst-input-tax-credit-on-aws-openai-saas-invoices-india-2026/": "2026-12-25T06:31:22.106Z"
+    "https://nexilolabs.com/gst-input-tax-credit-on-aws-openai-saas-invoices-india-2026/": "2026-12-25T06:31:22.106Z",
+    "https://toolvaluelab.com/imgix-vs-cloudinary-image-cdn-pricing-comparison-2026/": "2026-12-29T07:00:24.191Z",
+    "https://nexilolabs.com/india-dpdp-act-compliance-checklist-saas-startups-2026/": "2026-12-29T07:00:26.191Z"
   },
   "mastodon": {
     "https://toolvaluelab.com/trigger-dev-vs-inngest-vs-bullmq-background-jobs-2026/": "2026-12-19T16:23:24.276Z",
@@ -220,6 +228,8 @@
     "https://toolvaluelab.com/turso-vs-supabase-vs-neon-serverless-database-pricing-2026/": "2026-12-24T09:18:31.888Z",
     "https://nexilolabs.com/nsdl-utiitsl-pan-card-photo-signature-resize-guide-2026/": "2026-12-24T09:18:32.508Z",
     "https://toolvaluelab.com/linear-vs-jira-vs-shortcut-engineering-team-roi-2026/": "2026-12-25T06:31:25.787Z",
-    "https://nexilolabs.com/gst-input-tax-credit-on-aws-openai-saas-invoices-india-2026/": "2026-12-25T06:31:26.250Z"
+    "https://nexilolabs.com/gst-input-tax-credit-on-aws-openai-saas-invoices-india-2026/": "2026-12-25T06:31:26.250Z",
+    "https://toolvaluelab.com/imgix-vs-cloudinary-image-cdn-pricing-comparison-2026/": "2026-12-29T07:00:27.137Z",
+    "https://nexilolabs.com/india-dpdp-act-compliance-checklist-saas-startups-2026/": "2026-12-29T07:00:28.020Z"
   }
 }
