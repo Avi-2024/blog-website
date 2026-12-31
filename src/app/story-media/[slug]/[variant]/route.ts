@@ -21,7 +21,8 @@ export async function GET(_request: Request, { params }: Props) {
     status: 200,
     headers: {
       'Content-Type': 'image/jpeg',
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+      'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800',
+      'X-Robots-Tag': 'noindex, noarchive',
       'X-Content-Type-Options': 'nosniff',
     },
   });
