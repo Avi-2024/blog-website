@@ -83,6 +83,7 @@ Before clicking **Request Review** in AdSense, verify ALL of these on bare URLs 
 5. **No empty categories** indexed in `sitemap.xml` (`jobs.nexilolabs.com`: 0-job categories get `noindex, follow`).
 6. **Site Kit Warning:** Never connect **Google Ads (`AW-` Conversion ID)** when setting up **Google AdSense**!
 7. **AdSense Dashboard Checks:** Complete Payments info (exact bank name/address), publish **GDPR** + **US state privacy (CPRA)** messages under **Privacy & messaging**.
+8. **Hard Gate Before Claiming "AdSense-Ready":** Live script must verify **all 6 trust pages** (`HTTP 200`), homepage **`<h1>` count = `1`**, all editorial posts **`>= 500` words**, and strong Google indexation (`site:domain`). Never report a site as AdSense-ready without running that full check.
 
 ---
 
@@ -121,3 +122,4 @@ Before clicking **Request Review** in AdSense, verify ALL of these on bare URLs 
 - **2026-12-30:** `daily-multi-site-publisher.mjs` enforces a **`500w` minimum quality gate** on queued ToolValueLab posts (`clerk-vs-auth0` was `420w` and got skipped). Enriched all 5 queued posts to `508–638w` so future cron runs never skip. Always verify word count `>= 550w` when queuing new articles!
 - **2026-12-31:** GSC URL Inspection of failed `nexilolabs.com` validation URLs (`aws-mumbai...`, `india-dpdp-act...`) revealed `referringUrls: [dev.to/...]` even though `userCanonical === googleCanonical` and `INDEXING_ALLOWED`. **Rule:** Never syndicate unindexed `nexilolabs.com` posts to Dev.to before the original URL is indexed on Google; wait 7–10 days before re-clicking Validate Fix.
 - **2027-01-01:** Installed `Panniantong/Agent-Reach` (`v1.6.3`) in `C:\Users\abis3\.gemini\config\skills\agent-reach\` and `agent-reach` CLI (`github`, `youtube`, `web` verified; `reddit` channel added). When `agent-reach web search` (Exa hosted MCP) hits `RATE_LIMITED`, fall back to built-in `search_web` or `agent-reach youtube` for real-world developer sentiment research on striking-distance posts.
+- **2027-01-01 (AdSense Audit Lesson):** Never declare any of the 4 sites AdSense-ready from `/` and `/ads.txt` alone — a full 4-site check caught `404` on `images.toolvaluelab.com/disclaimer/` & `/editorial-policy/`, `404` on `jobs.nexilolabs.com/editorial-policy/`, two `<500w` ToolValueLab posts (`452w`, `487w`), and `nexilolabs.com` homepage `<h1>` count `9` (which requires WP Admin `Appearance -> Editor -> Templates -> Home/Index` because REST `/wp/v2/templates` returns `401`). All repo gaps fixed and live-verified `HTTP 200`.
