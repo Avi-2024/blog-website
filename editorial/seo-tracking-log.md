@@ -16,3 +16,11 @@ Run `node scripts/seo-tracker.mjs` anytime to append a fresh verified snapshot.
 | 2026-12-30 | images.toolvaluelab.com | 200 | OK | 30 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-30 | nexilolabs.com | 200 | OK | 2 | 19 | 0 | 5.2 | 1 | 0 | 3 |
 | 2026-12-30 | jobs.nexilolabs.com | 200 | OK | 40 | 8 | 2 | 3.6 | 4 | 0 | 3.5 |
+| 2026-12-31 | toolvaluelab.com | 200 | OK | 101 | 859 | 4 | 53.9 | 126 | 0 | 57.6 |
+| 2026-12-31 | images.toolvaluelab.com | 200 | OK | 30 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-31 | nexilolabs.com | 200 | OK | 2 | 20 | 0 | 5 | 1 | 0 | 1 |
+| 2026-12-31 | jobs.nexilolabs.com | 200 | OK | 51 | 9 | 2 | 3.6 | 4 | 0 | 3 |
+| 2026-12-31 | toolvaluelab.com | 200 | OK | 103 | 874 | 4 | 53.6 | 141 | 0 | 55.4 |
+| 2026-12-31 | images.toolvaluelab.com | 200 | OK | 30 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-31 | nexilolabs.com | 200 | OK | 2 | 20 | 0 | 5 | 1 | 0 | 1 |
+| 2026-12-31 | jobs.nexilolabs.com | 200 | OK | 51 | 9 | 2 | 3.6 | 4 | 0 | 3 |
