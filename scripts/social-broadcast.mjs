@@ -60,6 +60,15 @@ function ipv4Request(urlStr, options = {}) {
   });
 }
 
+function deriveHashtags(data, fallback) {
+  const raw = Array.isArray(data.tags) ? data.tags : Array.isArray(data.keywords) ? data.keywords : [];
+  const cleaned = raw
+    .map((t) => '#' + String(t).replace(/[^a-zA-Z0-9]/g, ''))
+    .filter((t) => t.length > 2 && t.length <= 24);
+  const merged = [...new Set([...cleaned, ...fallback])];
+  return merged.slice(0, 4);
+}
+
 function collectLivePosts(rootDir) {
   const items = [];
   const tvlDir = path.join(rootDir, 'editorial');
@@ -73,7 +82,7 @@ function collectLivePosts(rootDir) {
         excerpt: data.excerpt || '',
         url: `https://toolvaluelab.com/${data.slug}/`,
         publishDate: data.publishDate,
-        hashtags: ['#SaaS', '#AI', '#DevTools'],
+        hashtags: deriveHashtags(data, ['#SaaS', '#AI', '#DevTools']),
       });
     }
   }
@@ -88,7 +97,7 @@ function collectLivePosts(rootDir) {
         excerpt: data.excerpt || '',
         url: `https://nexilolabs.com/${data.slug}/`,
         publishDate: data.publishDate,
-        hashtags: ['#AI', '#TechIndia', '#SaaS'],
+        hashtags: deriveHashtags(data, ['#AI', '#TechIndia', '#SaaS']),
       });
     }
   }
@@ -97,10 +106,15 @@ function collectLivePosts(rootDir) {
 
 function formatSocialText(item, maxLen = 280) {
   const tags = item.hashtags.join(' ');
+  const hook = item.excerpt ? `\n${item.excerpt.split(/[.!?]/)[0].trim()}.` : '';
   const suffix = `\n\n${item.url}\n${tags}`;
   const budget = Math.max(40, maxLen - suffix.length);
   let head = item.title;
-  if (head.length > budget) head = head.slice(0, budget - 1).trim() + '…';
+  if (hook && head.length + hook.length <= budget) {
+    head = `${head}${hook}`;
+  } else if (head.length > budget) {
+    head = head.slice(0, budget - 1).trim() + '…';
+  }
   return `${head}${suffix}`;
 }
 

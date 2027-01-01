@@ -24,36 +24,36 @@
 
 ---
 
-## 3. Daily `09:00 AM IST` Autonomous Flow (Zero-Skip Checklist)
+## 3. Daily `09:00 AM IST` Autonomous Flow (Keyword-First → Publish → Social → Analysis)
 
-1. **Pull Latest Repo & Run Publisher:**
-   - Run `node scripts/daily-multi-site-publisher.mjs` in `D:/gemini/antigravity/scratch/blog-website`.
+1. **Keyword & Trend Research FIRST (`Agent-Reach` + GSC + Trends):**
+   - Run `node scripts/daily-keyword-trend-research.mjs` to pull fresh 48h & 28d GSC queries (`pos 5–35`), **Generative AI / AI Overviews** queries, Google Trends (US/IN), and Autocomplete.
+   - Use `Agent-Reach` (`youtube search`, `github search`, `reddit` when logged in, or `search_web` fallback) to capture real-world developer pain points and pricing/tool debates.
+   - Inject verified rising keywords into `editorial/queued-toolvaluelab/` priority order, striking-distance post FAQs, and social media hooks/hashtags BEFORE publishing.
+2. **Pull Latest Repo & Run Publisher:**
+   - Run `node scripts/daily-multi-site-publisher.mjs` in `D:/gemini/antigravity/scratch/blog-website` (keep `PAUSE_NEXILOLABS_PUBLISHING = true`).
    - Confirm queued JSON `imageFile` actually exists in `public/` before promotion (otherwise the publisher skips the file!).
-2. **Ensure `1280×720` Master WebP Cover Exists:**
+3. **Ensure `1280×720` Master WebP Cover Exists:**
    - Standard size: `1280×720` WebP (`< 100 KB`), dark navy `#061022` with cyan (`#39DCFF`) / violet (`#B292FF`) accents, zero text overlap, zero watermarks.
    - If `image-generator` returns `HTTP 503`, immediately use the deterministic headless Playwright Chromium SVG renderer + `generatePreviewCover(..., previewOnly: false)` from `scripts/blog-images.mjs`.
    - Visually inspect the generated `.webp` via `read_file`.
    - Register the slug + descriptive ALT text in `editorialCovers` inside `src/lib/content.ts`.
-3. **Pre-Push Validation:**
+4. **Pre-Push Validation:**
    - Ensure quotes inside `editorial/*.json` `"html"` are escaped as `\"`.
    - Run `node --conditions=react-server --import tsx --test tests/web-stories.test.ts` (must pass **3/3**).
    - Run `npm run typecheck` (`tsc --noEmit`, must exit **0**).
-4. **Commit, Rebase & Push:**
+5. **Commit, Rebase & Push:**
    - Always run `git pull --rebase --autostash origin main` before `git push origin main` (GitHub Actions / cron may update `editorial/syndication-state.json` or `editorial/blog-images-history.json`).
    - Note: `careerpulse` uses branch **`master`**, not `main`!
-5. **Post-Deploy Live Verification (Wait 65–120s for Vercel):**
-   - Verify `HTTP 200` on: new post URL, AMP Web Story (`/stories/<slug>/`), and cover WebP (`/covers/<slug>.webp`).
-   - Verify HTML contains `FAQPage`, `<amp-story`, and the cover filename.
-   - If a deploy is queued behind other Vercel projects, check `vercel ls --yes` and re-verify once `Ready`.
-6. **Instant Discovery & Syndication:**
-   - Ping Google Indexing API (`pingGoogleIndexing(url)`) → expect `HTTP 200`.
-   - Ping IndexNow (`pingIndexNow(urls, { host })`) → expect `HTTP 200` or `202`.
-   - Verify 24h-delayed Dev.to canonical post, Telegram/Bluesky/Mastodon broadcast, and GitHub Benchmarks (`Avi-2024/ai-saas-benchmarks-2026`).
-7. **Run Daily Keyword & Trend Research:**
-   - Run `node scripts/daily-keyword-trend-research.mjs`.
-   - Review fresh 48h & 28d rising queries (`pos 5–35`) and **Generative AI / AI Overviews** impressions.
-   - Add direct-answer FAQ blocks + internal cross-links to breakout/Page-2 winners immediately.
-   - Keep `editorial/queued-toolvaluelab/` sorted by **highest 6-month / 28-day GSC impression volume** first, with all covers pre-generated (`covers/<slug>.webp`).
+6. **Post-Deploy Live Verification & Instant Indexing (Wait 65–120s for Vercel):**
+   - Verify `HTTP 200` on: new post URL, AMP Web Story (`/stories/<slug>/`), and cover WebP (`/covers/<slug>.webp`), plus `FAQPage`, `<amp-story`, and cover filename in HTML.
+   - Ping Google Indexing API (`pingGoogleIndexing(url)`) → expect `HTTP 200`, and IndexNow (`pingIndexNow(urls, { host })`) → expect `HTTP 200` or `202`.
+7. **Social Media Manager & Syndication:**
+   - Run `runSocialBroadcast()` (`scripts/social-broadcast.mjs`) for keyword-tagged Telegram, Bluesky, and Mastodon posts.
+   - Verify 24h-delayed Dev.to canonical syndication, GitHub Benchmarks (`Avi-2024/ai-saas-benchmarks-2026`), and ready-to-post Reels/Shorts/LinkedIn hooks in `editorial/share-kits/<slug>.md` enriched with today's top keywords.
+8. **Deep SEO / AEO / GEO Performance Analysis:**
+   - Run `node scripts/seo-tracker.mjs` and `node scripts/run-search-seo-suite.mjs` (10 GSC-integrity skills: settled 28d deltas, striking-distance Pos 5–35, CTR bleed Pos 1–3, mobile vs desktop split, Generative AI / AI Overviews, Web Stories & Image search).
+   - Apply at least 1 high-impact FAQ/table/cross-link upgrade to a striking-distance URL if a clear opportunity appears.
 
 ---
 
