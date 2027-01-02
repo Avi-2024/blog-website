@@ -22,7 +22,23 @@ const records=cache(async()=>{try{await publishDue();return (await query<PostRow
 export const getUsers=cache(async():Promise<WPUser[]>=>{try{return (await query<User>('SELECT id,name,slug,description FROM cms_users WHERE NOT disabled')).rows.map(u=>({...u,link:`${SITE_URL}/author/${u.slug}/`}));}catch{return[{id:1,name:'ToolValueLab',slug:'toolvaluelab',link:`${SITE_URL}/author/toolvaluelab/`,description:'Independent SaaS, AI tool, and cloud pricing benchmarks.'}];}});
 const getTermRows=cache(async()=>{try{return await query<{id:number;kind:string;name:string;slug:string}>('SELECT id,kind,name,slug FROM cms_terms');}catch{return{rows:FALLBACK_TERMS};}});
 async function post(p:PostRow,d:Document=p.published_document!):Promise<WPPost>{const [users,terms]=await Promise.all([getUsers(),getTermRows()]);const author=users.find(a=>a.id===p.author_id),date=new Date(p.published_at||p.created_at).toISOString().replace(/Z$/,'');const mod=new Date(p.public_modified_at||p.modified_at).toISOString().replace(/Z$/,'');const linked=(ids:number[],kind:string)=>ids.flatMap(id=>{const t=terms.rows.find(x=>x.id===id);return t?[{...t,link:`${SITE_URL}/${kind}/${t.slug}/`}]:[];});return{id:p.id,status:'publish',slug:d.slug,link:`${SITE_URL}/${d.slug}/`,date,date_gmt:date,modified:mod,modified_gmt:mod,title:{rendered:d.title},excerpt:{rendered:d.excerpt},content:{rendered:d.html},author:p.author_id,featured_media:0,categories:d.categories,tags:d.tags,nexilo_seo:d.seo,_embedded:{author:author?[author]:[],media:d.featuredImage?[{source_url:d.featuredImage,alt_text:d.imageAlt}]:[],terms:[linked(d.categories,'category'),linked(d.tags,'tag')]}};}
-export const getAllPosts=cache(async()=>{const rows=await records();if(!rows)return loadEditorialFallback();return Promise.all(rows.filter(p=>p.kind==='post').map(p=>post(p)));});export async function getPosts(page=1,perPage=8){return(await getAllPosts()).slice((page-1)*perPage,page*perPage);}export async function getPostBySlug(slug:string){return(await getAllPosts()).find(p=>normalizedSegment(p.slug)===normalizedSegment(slug));}
+export const getAllPosts=cache(async()=>{
+  const fallback=loadEditorialFallback();
+  const rows=await records();
+  if(!rows)return fallback;
+  const dbPosts=await Promise.all(rows.filter(p=>p.kind==='post').map(p=>post(p)));
+  const bySlug=new Map(dbPosts.map(p=>[normalizedSegment(p.slug),p]));
+  for(const fp of fallback){
+    const key=normalizedSegment(fp.slug);
+    const existing=bySlug.get(key);
+    if(!existing){
+      bySlug.set(key,fp);
+    }else if(fp.content.rendered.length>existing.content.rendered.length){
+      bySlug.set(key,{...existing,title:fp.title,excerpt:fp.excerpt,content:fp.content,nexilo_seo:fp.nexilo_seo??existing.nexilo_seo});
+    }
+  }
+  return Array.from(bySlug.values()).sort((a,b)=>b.date.localeCompare(a.date));
+});export async function getPosts(page=1,perPage=8){return(await getAllPosts()).slice((page-1)*perPage,page*perPage);}export async function getPostBySlug(slug:string){return(await getAllPosts()).find(p=>normalizedSegment(p.slug)===normalizedSegment(slug));}
 export async function getPages():Promise<WPPage[]>{const rows=await records();if(!rows)return[];return Promise.all(rows.filter(p=>p.kind==='page').map(async p=>{const x=await post(p);return{id:x.id,slug:x.slug,link:x.link,title:x.title,content:x.content,date:x.date,modified:x.modified,modified_gmt:x.modified_gmt,nexilo_seo:x.nexilo_seo};}));}export async function getPage(s:string){return(await getPages()).find(p=>normalizedSegment(p.slug)===normalizedSegment(s));}
 async function taxonomy(kind:'category'|'tag'):Promise<WPCategory[]>{let ts:{id:number;slug:string;name:string}[]=[];try{ts=(await query<{id:number;slug:string;name:string}>('SELECT id,slug,name FROM cms_terms WHERE kind=$1',[kind])).rows;}catch{ts=FALLBACK_TERMS.filter(t=>t.kind===kind);}const posts=await getAllPosts();return ts.map(t=>({id:t.id,slug:t.slug,name:t.name,link:`${SITE_URL}/${kind}/${t.slug}/`,count:posts.filter(p=>(kind==='category'?p.categories:p.tags).includes(t.id)).length}));}
 export async function getCategories(){return taxonomy('category');}export async function getTags(){return taxonomy('tag');}export async function getCategory(s:string){return(await getCategories()).find(t=>normalizedSegment(t.slug)===normalizedSegment(s));}export async function getUser(s:string){return(await getUsers()).find(t=>normalizedSegment(t.slug)===normalizedSegment(s));}

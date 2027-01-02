@@ -159,7 +159,7 @@ async function runDailyMultiSitePublish() {
             await pingGoogleIndexing(liveUrl);
             await pingGoogleIndexing(storyUrl);
             tvlPingUrls.push(liveUrl, storyUrl);
-            const coverWebp = path.join(ROOT_DIR, 'public', 'covers', `${slug}.webp`);
+            const coverWebp = path.join(rootDir, 'public', 'covers', `${slug}.webp`);
             if (!existsSync(coverWebp)) {
               console.log(`[BlogImages] Missing cover for ${slug} — run /blog-images toolvaluelab to generate & deploy.`);
             }
