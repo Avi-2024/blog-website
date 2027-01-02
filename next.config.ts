@@ -7,6 +7,7 @@ const config:NextConfig={
   trailingSlash:true,
   poweredByHeader:false,
   experimental:{agentUpgrade:'security'},
+  outputFileTracingIncludes:{'/**':['./editorial/*.json']},
   serverExternalPackages:['pg','@electric-sql/pglite'],
   images:{
     remotePatterns:[
